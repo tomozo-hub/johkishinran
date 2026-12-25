@@ -30,7 +30,7 @@ html.lock,html.lock body{overscroll-behavior:none;touch-action:none;-webkit-user
 .hd h1{margin:0;font:400 36px/1.05 "Zen Antique",serif;color:var(--ink);display:flex;align-items:center;gap:12px}.hd h1::before{content:'';width:26px;height:26px;border-radius:50%;background:var(--shu)}
 .hd p{margin:0;color:var(--mut);font-size:14px}
 </style>
-<header class="hd"><h1>蒸機神乱</h1><p>十五体の機神と次々に戦う、和風スチームパンクのボスラッシュ型シューティング（試作）</p></header>
+<header class="hd"><h1>蒸機神乱</h1><p>十五体の機神と次々に戦う、和風スチームパンクのボスラッシュ型シューティング</p></header>
 
 <style>
 .wrap{max-width:1100px;margin:0 auto;padding:0 12px}@media(min-width:900px){.wrap{display:grid;grid-template-columns:auto minmax(0,380px);gap:28px;align-items:start;justify-content:center}.side{position:sticky;top:12px}.side .pad{justify-content:flex-start;margin-top:0}.side .help{grid-template-columns:1fr;margin-top:0}}
@@ -38,7 +38,6 @@ html.lock,html.lock body{overscroll-behavior:none;touch-action:none;-webkit-user
 #scr{display:block;width:min(calc(100vw - 52px),640px,calc((100svh - 120px)*3/4));min-width:min(100%,260px);aspect-ratio:3/4;height:auto;image-rendering:pixelated;background:#000;border-radius:2px;touch-action:none;outline:none}
 #scr:focus-visible{box-shadow:0 0 0 3px var(--sky)}
 .pad{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px auto 6px}
-.prac{display:flex;gap:8px;padding:6px 8px;justify-content:center}.prac select,.prac button{font:inherit;font-size:15px;min-height:40px;padding:4px 10px;border-radius:4px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}.prac select{max-width:62%}
 .pad button{font:inherit;font-size:16px;min-height:44px;min-width:96px;padding:6px 18px;border-radius:4px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 .pad button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .pad .bomb{background:var(--shu);border-color:#f07a5a;color:#fff8ec}
@@ -76,7 +75,6 @@ html.lock,html.lock body{overscroll-behavior:none;touch-action:none;-webkit-user
 <button id="bPause" aria-pressed="false">一時停止</button>
 <button id="bSnd" aria-pressed="true">音：あり</button>
 </div>
-<div class="prac"><select id="bStg" aria-label="練習する面"></select><button id="bStgGo">練習開始</button></div>
 
 <style>
 /* 遊び方：図と実際のゲームの絵で見せる */
@@ -122,7 +120,7 @@ html.lock,html.lock body{overscroll-behavior:none;touch-action:none;-webkit-user
 <div class="it"><div><img src="help/i_mag.webp" width="44" alt="" loading="lazy"><div><h3>勾玉</h3><p>3つ集めると武器が1段階強くなる</p></div></div>
 <div><img src="help/opt.webp" width="72" alt="" loading="lazy" style="border-radius:4px"><div><h3><ruby>機匠玉<rt>きしょうだま</rt></ruby></h3><p>自機の両脇について一緒に撃つ</p></div></div>
 <div><img src="help/i_scr.webp" width="60" alt="" loading="lazy"><div><h3>巻物</h3><p>ボムが1つ増える</p></div></div><div><img src="help/i_rep.webp" width="56" alt="" loading="lazy"><div><h3>修理具</h3><p>耐久が1つ回復する</p></div></div>
-<div><img src="help/i_bar.webp" width="56" alt="" loading="lazy"><div><h3>結界</h3><p>被弾を3回まで防ぐ</p></div></div></div>
+<div><img src="help/i_bar.webp" width="56" alt="" loading="lazy"><div><h3>結界</h3><p>被弾を2回まで防ぐ</p></div></div></div>
 </section>
 <section><h2>あらすじ</h2><p>西暦2290年。世界を焼き尽くした核の炎から、二百年が過ぎた。かつての文明を失い、灰燼の中から蘇った日本は、旧文明の遺産と蒸気機関を融合させ、新たな機械文明を築き上げていた。</p><p>国土を護るべく、政府は十五体の超大型機動兵器を建造。人々はそれを「<ruby>機神<rt>きしん</rt></ruby>」と呼んだ。だが、栄華の陰で中央政府は腐敗していた。富を独占し、権力に溺れ、民を顧みぬ支配者たち。</p><p>その腐敗した政権を打倒すべく、ひとりの男が決起する。政府軍総司令官。彼の率いる反乱軍「<ruby>皇天軍<rt>こうてんぐん</rt></ruby>」は、十五の機神を奪い、各地の都市を次々と占拠した。正義を掲げた蜂起は、やがて国土を焼く戦火となる。</p><p>壊滅寸前に追い込まれた政府軍は、最後の切り札に希望を託した。旧文明の技術を結集した試作戦闘機「<ruby>天叢雲<rt>あまのむらくも</rt></ruby>」である。いま、国の命運を懸け、一振りの「神剣」が飛び立つ。</p></section>
 </div>
@@ -1139,10 +1137,6 @@ function bindTouch(el,base,isPad){
   el.addEventListener('touchend',end);el.addEventListener('touchcancel',end)}
 bindTouch(view,1,false);bindTouch(document.getElementById('tzone'),1.6,true);
 document.getElementById('tBomb').addEventListener('touchstart',e=>{e.preventDefault();au();if(st==='play'||st==='story')KD.add('KeyX');else KD.add('Enter')},{passive:false});
-setTimeout(()=>{const sel=document.getElementById('bStg');STG.forEach((g,i)=>{const o=document.createElement('option');o.value=i;o.textContent='第'+KN[i]+'面　'+g.name.replace(/（仮）/,'');if(!g.ready)o.disabled=true;sel.appendChild(o)});sel.value=1;
- const pre=()=>{const S=STG[+sel.value];if(S&&S.bg)for(const k of['road','yard','near'])bgFile(S.bg[k]).catch(()=>{})};sel.addEventListener('change',pre);// 選んだ面の背景を先に受け取る
-
- document.getElementById('bStgGo').addEventListener('click',()=>{au();const n=+sel.value;if(!STG[n]||!STG[n].ready)return;FX=[];TFX=[];clearT=0;HZS=[];BEAMS=[];if(paused)setPause(false);resetTransient();score=0;lives=2;rank=0;bombs=2;nextExt=60000;resetBuild();P.hp=3;stage=n;sfx('start');startStage();document.getElementById('scr').scrollIntoView({block:'center',behavior:'smooth'});view.focus({preventScroll:true})})},0);
 view.addEventListener('mousedown',ev=>{au();view.focus();if(paused){const r=view.getBoundingClientRect();pauseTap((ev.clientX-r.left)/r.width*W,(ev.clientY-r.top)/r.height*H)}else if(st==='sel'){const r=view.getBoundingClientRect();selTap={x:(ev.clientX-r.left)/r.width*W,y:(ev.clientY-r.top)/r.height*H}}else if(st!=='play'){const r=view.getBoundingClientRect();endTap((ev.clientX-r.left)/r.width*W,(ev.clientY-r.top)/r.height*H)}});
 const bP=document.getElementById('bPause'),bS=document.getElementById('bSnd');
 document.getElementById('bBomb').addEventListener('click',()=>{au();KD.add('KeyX');view.focus()});
@@ -1263,11 +1257,14 @@ function supply(k,x){const x0=x??rnd(50,W-50);E.push({k:'sup',x:x0,y:-38,vx:0,vy
 function supBox(x,y,k){E.push({k:'n',ty:'box',box:1,x,y,r:0,hp:1,sc:1,rot:0,t:0,flash:0,score:0,inv:1,nt:1,air:1,bodyHit:()=>false,hitT:()=>0,
   upd:e=>{e.y+=0.35;if(e.t===14){item(e.x,e.y-4,k||pickItem());FX.push({k:'glw',x:e.x,y:e.y,t:0,l:18,r:30});zPuff(e.x,e.y,4,0.8)}if(e.t>64)e.dead=1},
   draw:e=>{const op=e.t>=14,al=clamp((64-e.t)/22,0,1),sp=op?SP.supO:SP.supC,z=op?1+Math.max(0,20-e.t)*0.02:1+(reduceFx?0:Math.sin(e.t*1.6)*0.05);dS(sp.s,e.x+5,e.y+8,0.9,0,0.6*al);dS(sp.n,e.x,e.y-(op?3:0),z,0,al)}})}
-// 出すアイテムの選び方：最大火力までは勾玉が出やすい（ボス撃破時は勾玉＋勾玉以外のもう1つ。最大火力なら勾玉の代わりに別のアイテム）。耐久が減っていれば修理具、機匠玉が2つ未満なら機匠玉が、結界が満タンでなければ結界が出やすい
+// 出すアイテムの選び方：最大火力までは勾玉が出やすい（ボス撃破時は勾玉＋勾玉以外のもう1つ。最大火力なら勾玉の代わりに別のアイテム）。機匠玉が2つ未満なら機匠玉が出やすい
 // 勾玉を1つ得る（文字は出さない。個数と段階は下の計器の勾玉で分かる）：3つで強化が1段階上がる（同じ武器の武器アイテムも勾玉1つとして数える）
 function gainMag(){if(pow>=5){score+=5000;return}mag++;if(mag>=3){mag=0;pow++;glowT=30}}
+// 結界と修理具は合わせて GUARDP の割合（両方必要なら半々、片方だけ必要ならそちら、どちらも満タンなら出ない）。残りをほかのアイテムで分ける
+const GUARDP=0.25;
 // ボス戦で耐久が残り1、かつ結界がないときは、必ず結界か修理具
-function pickItem(noP){if(boss&&!boss.dead&&!boss.dying&&!clearT&&P.hp===1&&!(P.shield>0))return Math.random()<0.5?'S':'R';const w=[['P',noP?0:pow<5?55:12],['W',12],['S',(P.shield||0)<SHN?22:0],['B',bombs<5?10:3],['O',opts<2?16:0],['R',P.hp<P.maxhp?22:4]];let r=Math.random()*w.reduce((a,b)=>a+b[1],0);for(const[k,v]of w){if((r-=v)<0)return k}return'P'}
+function pickItem(noP){if(boss&&!boss.dead&&!boss.dying&&!clearT&&P.hp===1&&!(P.shield>0))return Math.random()<0.5?'S':'R';const cs=(P.shield||0)<SHN,cr=P.hp<P.maxhp;if((cs||cr)&&Math.random()<GUARDP)return cs&&cr?(Math.random()<0.5?'S':'R'):cs?'S':'R';
+  const w=[['P',noP?0:pow<5?55:25],['W',12],['B',bombs<5?10:3],['O',opts<2?16:0]];let r=Math.random()*w.reduce((a,b)=>a+b[1],0);for(const[k,v]of w){if((r-=v)<0)return k}return'P'}
 function kill(e){e.dead=1;score+=e.score;boomAt(e.x,e.y,e.mid||e.boss?2:1,true);if(e.boss)bossBoom();else if(e.mid)sfx('big');else zakoBoom();if(e.die)e.die(e)}
 function hit(e,d){e.hp-=d;e.flash=2;score+=10;if(e.hp<=0){if(e.boss&&e.k!=='m'){if(!e.dying){e.dying=1;e.inv=1;EB.length=0}}else kill(e)}}
 
@@ -3450,7 +3447,7 @@ function drawEnding(){const t=endT;if(t>=END_CUT&&t<END_BK){drawSwitch(t);return
     L.forEach((l,i)=>dS(TXT(l,i===0?32:16,'#fff4dc',i===0?'#e8b040':'#e0d0b8',i===0?'"Zen Antique",serif':undefined,i===0?'#1a0c10':undefined),CX,110+DY*0.6+i*32,1,0,i>=2&&t%60>=40?0.3*a:a))}}function ending(full){st='ending';endT=0;endFull=full;EF=[];stTxt=0;ann=null;P.gone=0;P.inv=0;P.shield=0;playSong(null);E=[];EB=[];PS=[];clearT=0;saveHi();EWL=[];if(full)endFly()}
 let godMode=false;
 // 結界（バリアのアイテム）：被弾を SHN 回まで代わりに受ける。残り1回で赤くなり、使い切ると割れる。もう一度取ると SHN 回分に戻る
-const SHN=3;
+const SHN=2;
 function hurt(){if(godMode)return;if(P.dead>0||P.ent>0||P.inv>0||clearT)return;if(P.shield>0){P.shield--;P.shHit=12;P.inv=70;if(!playSE('barh',0.9))sfx('shield');vib(30);FX.push({k:'pb',x:P.x,y:P.y,r:22,t:0,l:20});for(const b of EB)if(Math.hypot(b.x-P.x,b.y-P.y)<30)b.d=1;return}P.hp--;if(boss)boss.hitTaken=(boss.hitTaken||0)+1;if(P.hp>0&&!playSE('hurt',0.85))sfx('hurt');vib(80);shakeIt(6);hurtFl=24;
   for(const b of EB)if(Math.hypot(b.x-P.x,b.y-P.y)<36)b.d=1;
   if(P.hp<=0){die();return}P.inv=108;spark(P.x,P.y)}
