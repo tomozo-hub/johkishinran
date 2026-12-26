@@ -1294,6 +1294,8 @@ function drone(x,y,o){E.push(Object.assign({k:'dr',x,y,vx:0,vy:1.6,hp:1,r:7,sc:1
       const q=t*2.6-SWY-18,a=q/SWR;e.vx=e.vy=0;if(q<0||a>TAU){e.x=CX+e.sd*SWR;e.y=SWY+(q<0?q:q-TAU*SWR);e.hd=0}else{e.x=CX+e.sd*Math.cos(a)*SWR;e.y=SWY+Math.sin(a)*SWR;e.hd=a*e.sd}}
     e.x+=e.vx;e.y+=e.vy;e.rot=e.pat==='ln'?-e.dir*1.35+Math.sin(t*0.08+e.ph)*0.12:e.pat==='sw'?e.hd:Math.sin(t*0.1+e.ph)*0.2;if(e.shoot&&t===e.shoot&&e.y<H-90&&e.y>10)fire(e.x,e.y,aim(e.x,e.y),1.8)},
   die:e=>{for(const o2 of E)if(o2!==e&&o2.k==='dr'&&!o2.dead&&Math.hypot(o2.x-e.x,o2.y-e.y)<30)later(5,()=>{if(!o2.dead)hit(o2,2)})}},o))}
+// 土蜘蛛が呼ぶ小さな蜘蛛：装置から左右へ散らばって這い降り、1発だけ撃つ
+function kogumo(x,y,k){drone(x,y,{spr:SP.z_spid||SP.dr,shoot:40,upd:e=>{const t=e.t,go=t%26<19?1:0.35;e.vx=t<46?k*1.05*go:Math.sin(t*0.05+e.ph)*0.3;e.vy=t<46?1.35*go+0.3:1.7;e.x=clamp(e.x+e.vx,8,W-8);e.y+=e.vy;e.rot=Math.sin(t*0.45+e.ph)*0.09-(t<46?k*0.22:0);if(t===e.shoot&&e.y<H-90&&e.y>10)fire(e.x,e.y,aim(e.x,e.y),1.8)}})}
 function dV(n,cx){for(let i=0;i<n;i++){const k=i-(n-1)/2;later(Math.abs(k)*4,()=>drone(cx+k*15,-18-Math.abs(k)*10,{pat:'v',shoot:i%3===1?50:0}))}}
 function dLine(dir,y,n){for(let i=0;i<n;i++)later(i*7,()=>drone(dir<0?-18:W+18,y,{pat:'ln',dir:-dir,ph:i*0.6,shoot:i===3?40:0}))}
 const SWR=64,SWY=98;function dSwirl(n){const sd=Math.random()<0.5?-1:1;for(let i=0;i<n;i++)later(i*8,()=>drone(CX+sd*SWR,-18,{pat:'sw',sd,hd:0,shoot:i%4===0?90:0}))}
@@ -2131,7 +2133,7 @@ const SPSRC={"head":{"u":"03_kumo_h#0","ax":54.0,"ay":75.5,"k":3.52},"core":{"u"
   atk:[{n:'web',cd:105,dur:50,run:e=>{const h=rp(e,'head'),a0=aim(h.cx,h.cy);for(let j=-1;j<=1;j++)for(let i=0;i<7;i++)bl(e,i*3,()=>fire(h.cx,h.cy,a0+j*0.3,1.9+i*0.15,0,0))}},
    {n:'sweep',cd:150,dur:80,ok:e=>LEG.some(L=>L.i<2&&alive(e,'t'+L.n)),run:e=>{const c2=LEG.filter(L=>L.i<2&&alive(e,'t'+L.n));const L=c2[Math.random()*c2.length|0];const cc=rp(e,'c'+L.n);const a0=e.rot+L.s*0.2,a1=e.rot+L.s*1.6;
      A.sector(cc.wx,cc.wy,48*e.sc*BZ(e),Math.min(a0,a1),Math.max(a0,a1),46,14);e.st.sweep={n:L.n,t0:e.t,d:60,a0,a1};e.st.raise=e.t}},
-   {n:'summon',cd:380,dur:60,ok:e=>alive(e,'dev')||alive(e,'dev2'),run:e=>{const one=!(alive(e,'dev')&&alive(e,'dev2')),d=rp(e,alive(e,'dev')?'dev':'dev2');for(let i=0;i<(one?5:4);i++)bl(e,i*(one?6:10),()=>drone(d.cx,d.cy,{pat:'v',vy:one?1.8:1.4,shoot:40}))}},// 召喚機が片方になると、残った方が速く多く出す
+   {n:'summon',cd:380,dur:60,ok:e=>alive(e,'dev')||alive(e,'dev2'),run:e=>{const one=!(alive(e,'dev')&&alive(e,'dev2')),d=rp(e,alive(e,'dev')?'dev':'dev2');for(let i=0;i<(one?5:4);i++)bl(e,i*(one?6:10),()=>kogumo(d.cx,d.cy,i-((one?5:4)-1)/2))}},// 小さな蜘蛛を呼ぶ。召喚機が片方になると、残った方が速く多く出す
    // 前脚の脚先は少し硬い(42)。粘糸の玉：鋼糸を張る脚を全部失った後の代わりの技。大きく遅い玉を自機へ3つ
    {n:'goo',cd:170,dur:50,ok:e=>!['sL0','sR0','sL1','sR1'].some(n=>alive(e,n)),run:e=>{const h=rp(e,'head');for(let i=0;i<3;i++)bl(e,i*14,()=>A.aim(h.cx,h.cy,1.7,1,1))}},
    {n:'wire',cd:290,dur:80,ok:e=>['sL0','sR0','sL1','sR1'].some(n=>alive(e,n)),run:e=>{const gx=clamp(P.x+rnd(-60,60),40,W-40);for(const y of[P.y-90,P.y-30]){A.line(0,y,gx-26,y,3,60,140,{sk:'wire',anc:'end'});A.line(gx+26,y,W,y,3,60,140,{sk:'wire',anc:'start'})}e.st.raise=e.t}}]}})();
@@ -2487,7 +2489,7 @@ const SNI=n=>[{t:'i',n:'sn_'+n}];
 const KSSRC={"body":{"u":"08_kasha_h#0","ax":110.19,"ay":181.91,"k":3.38},"boiler":{"u":"08_kasha_h#1","ax":44.7,"ay":88.79,"k":3.38},"chim":{"u":"08_kasha_h#2","ax":35.46,"ay":83.76,"k":3.38},"chimX":{"u":"08_kasha_h#3","ax":34.12,"ay":41.2,"k":3.38},"door":{"u":"08_kasha_h#4","ax":75.75,"ay":73.04,"k":3.38},"doorO":{"u":"08_kasha_h#5","ax":89.28,"ay":71.01,"k":3.38},"doorX":{"u":"08_kasha_h#6","ax":89.96,"ay":71.01,"k":3.38},"core":{"u":"08_kasha_h#7","ax":40.86,"ay":40.86,"k":3.38},"wheel":{"u":"08_kasha_h#8","ax":63.66,"ay":84.3,"k":3.38},"wheelX":{"u":"08_kasha_h#9","ax":49.72,"ay":57.0,"k":3.38},"head":{"u":"08_kasha_h#10","ax":100.93,"ay":5.53,"k":3.38},"jaw":{"u":"08_kasha_h#11","ax":65.44,"ay":2.37,"k":3.38},"armU":{"u":"08_kasha_h#12","ax":32.46,"ay":5.04,"k":3.38},"armL":{"u":"08_kasha_h#13","ax":37.5,"ay":5.04,"k":3.38},"armUR":{"u":"08_kasha_h#14","ax":31.76,"ay":5.04,"k":3.38},"armLR":{"u":"08_kasha_h#15","ax":36.86,"ay":5.04,"k":3.38}};
 {for(const k in KSSRC){const d=KSSRC[k],im=sprImg();im.onload=()=>{const n=mkL(im);n.getContext('2d').drawImage(im,0,0);RIGIMG['ks_'+k]={n,w:tint(n,'#ffffff'),s:tint(n,'rgba(10,14,40,0.30)'),ax:d.ax,ay:d.ay,k:d.k}};im.src=d.u}}
 const KSI=n=>[{t:'i',n:'ks_'+n}];
-/* ========== 8面 火車：機械猫と機関車。高速横断、爆輪、火炉の熱線。雑魚を轢きながら登場 ========== */
+/* ========== 8面 火車：機械猫と機関車。高速横断、爆輪、火炉の熱線 ========== */
 RIGS.kasha={pal:{a:'#2a2a2e',b:'#e07a2a',c:'#c8402a',d:'#5a5a60',g:'#ffb040',o:'#0c0c10'},core:'furnace',introT:140,x0:-120,y0:90,rot0:0,
  parts:[PT('body',null,0,0,KSI('body'),{block:14,body:12,z:3}),PT('boiler','body',-15.18,0,KSI('boiler'),{z:4}),
   PT('chim','body',-24.15,0,KSI('chim'),{hp:55,r:6,z:6}),PT('chimX','body',-24.15,0,KSI('chimX'),{z:6,showIf:e=>!alive(e,'chim')}),
@@ -3257,7 +3259,7 @@ const STG=[
   bg:{road:'bg/01_road.webp',yard:'bg/01_yard.webp',near:'bg/01_near.webp',atlas:{"crane": [0, 0, 266, 298], "walk": [270, 0, 66, 328], "pipe": [340, 0, 316, 308], "chim": [660, 0, 296, 312], "winch": [0, 332, 328, 268]},set:[],stack:'chim',y0:0,
    script:S=>[[S.end-300,()=>bgYard()],[S.end-240,()=>setAlt('norm')]],start:'low',rise:1,
    high:{zoom:0.56,p:0,sp:1.1,sway:0},low:{zoom:0.9,p:0,sp:1.3,sway:0},boss:{zoom:0.5,p:0,sp:0.8,sway:0,spin:0,ang:0}},ready:true,weapon:'百足砲',boss:()=>mukade(),zk:zkWaves(0,1240),end:1240},
- ...BOSSDEF.map(([name,sub,warn,theme,tint,cm,zk,key],zi)=>({name,sub,warn,theme,tint,cm,...BGS[key],ready:true,zk:zkWaves(zi+1,1120),end:1120,boss:()=>{if(key==='kasha')dLine(-1,90,8);cam(Object.assign({zoom:1,p:0,sway:0,sp:1.2,spin:0},cm));mkRig(RIGS[key])}}))];
+ ...BOSSDEF.map(([name,sub,warn,theme,tint,cm,zk,key],zi)=>({name,sub,warn,theme,tint,cm,...BGS[key],ready:true,zk:zkWaves(zi+1,1120),end:1120,boss:()=>{cam(Object.assign({zoom:1,p:0,sway:0,sp:1.2,spin:0},cm));mkRig(RIGS[key])}}))];
 
 let stage=0,TL=[];bgLoad(0).then(bgPrefetch);
 function spawnStageBoss(){const S=STG[stage];E=E.filter(e=>e.boss);Q=[];S.boss();bossEase(boss);if(bgOn()){cam(S.bg.boss);if(bgV===null)bgYard(true)}const en=boss&&boss.def&&boss.def.entry;
