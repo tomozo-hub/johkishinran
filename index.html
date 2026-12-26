@@ -2074,10 +2074,10 @@ RIGS.deer={pal:{a:'#dfe6ea',b:'#9fc7a0',c:'#d9b24a',d:'#5a6470',g:'#9fffd0',o:'#
     // 片角：太い光線を、狙い直して2発
     const h=L?'hornL':'hornR';A.beam(e,h,0,null,64,36,24);bl(e,74,()=>{if(alive(e,h))A.beam(e,h,0,null,48,40,24)})}},
   // 折れ角突き（両角を失った後）：折れた角を前に、自機へ短い突進を2回。鹿の突進は進路を示す（跳躍と、狸の移動は示さない）
-  {n:'gore',cd:200,dur:250,ok:e=>!alive(e,'hornL')&&!alive(e,'hornR'),run:e=>{for(let k=0;k<2;k++)bl(e,k*118,()=>e.st.back=deerBack(e));for(let k=0;k<2;k++)bl(e,k*118+34,()=>{const a=Math.atan2(P.y-e.y,P.x-e.x);A.lane(e.x,e.y,a,24*BZ(e),62);e.st.gore={t0:e.t+62,a,n:22};bl(e,62,()=>steamSE(e))})}},
+  {n:'gore',cd:200,dur:250,ok:e=>!alive(e,'hornL')&&!alive(e,'hornR'),run:e=>{for(let k=0;k<2;k++)bl(e,k*118,()=>e.st.back=deerBack(e));for(let k=0;k<2;k++)bl(e,k*118+34,()=>{const a=Math.atan2(P.y-e.y,P.x-e.x);A.lane(e.x,e.y,a,56*BZ(e),62);e.st.gore={t0:e.t+62,a,n:22};bl(e,62,()=>steamSE(e))})}},
   {n:'cross',cd:160,dur:80,ok:e=>alive(e,'hornL')||alive(e,'hornR'),run:e=>{for(let i=0;i<6;i++)bl(e,i*7,()=>{for(const h of['hornL','hornR'])if(alive(e,h)){const p=rp(e,h),s2=h==='hornL'?1:-1;fire(p.tipX,p.tipY,Math.PI/2+s2*0.5-s2*i*0.12,2,0,0)}})}},
   {n:'leap',cd:260,dur:100,run:e=>{const x1=clamp(P.x,40,W-40),y1=clamp(P.y-150,50,170);steamSE(e);e.st.leap={t0:e.t,d:56,x0:e.x,y0:e.y,x1,y1,a:e.rot}}},
-  {n:'dash',cd:330,dur:190,run:e=>{const w=e.st.back=deerBack(e);bl(e,w+1,()=>{const a=Math.atan2(P.y-e.y,P.x-e.x);A.lane(e.x,e.y,a,26*BZ(e),75);e.st.dash={t0:e.t+75,a};bl(e,75,()=>steamSE(e))})}}]}}
+  {n:'dash',cd:330,dur:190,run:e=>{const w=e.st.back=deerBack(e);bl(e,w+1,()=>{const a=Math.atan2(P.y-e.y,P.x-e.x);A.lane(e.x,e.y,a,56*BZ(e),75);e.st.dash={t0:e.t+75,a};bl(e,75,()=>steamSE(e))})}}]}}
 
 
 /* ========== 3面 土蜘蛛：8本脚の逆運動学歩行、身体の持ち上げ、脚の薙ぎ払い ========== */
@@ -2421,7 +2421,7 @@ function tgJump(e,kind,tx,ty,crT,then){const st=e.st;if(e.dead||e.dying)return;
   if(kind!=='leap'&&alive(e,'blFL')!==alive(e,'blFR')){const sd=alive(e,'blFL')?-1:1,a=Math.atan2(ty-e.y,tx-e.x)+sd*Math.PI/2;tx+=Math.cos(a)*26;ty+=Math.sin(a)*26}tx=clamp(tx,24,W-24);ty=clamp(ty,40,H-46);
   const a=Math.atan2(ty-e.y,tx-e.x),dist=Math.hypot(tx-e.x,ty-e.y),v=kind==='leap'?Math.max(3.2,dist/28):Math.max(4.2,dist/22),n=Math.max(8,Math.ceil(dist/v));
   st.crouch=e.t;st.crT=crT;st.pa=a;const z=BZ(e),R=17*z;
-  A.lane(e.x,e.y,a,30*z,crT);A.zone(tx,ty,R,crT+n,10,{nw:1,mute:1});bl(e,crT,()=>steamSE(e));for(const h of HZS.slice(-2))h.own=e;
+  A.lane(e.x,e.y,a,46*z,crT);A.zone(tx,ty,R,crT+n,10,{nw:1,mute:1});bl(e,crT,()=>steamSE(e));for(const h of HZS.slice(-2))h.own=e;
   st.jump={t0:e.t+crT,n,kind,a,x0:e.x,y0:e.y,x1:tx,y1:ty,then}}
 function tgLand(e,kind){const st=e.st;const big=kind==='rev';for(let k=0;k<(reduceFx?5:10);k++)steam(e.x+rnd(-14,14),e.y+rnd(-10,10),rnd(0,TAU),1.4,1);
   if(kind==='leap'){shakeIt(3);return}
@@ -2444,7 +2444,9 @@ function tgCombo(e){const st=e.st,ph2=e.ph>=2;e.busy=9999;st.nearD=1e9;st.hit0=e
     if(alive(e,'shoulder')){playSE('steam',0.7,0,0.8)}tgB(e,st.openD,()=>{e.busy=30})};
   const leap=()=>{const tx=clamp(P.x+(P.x<CX?18:-18),50,W-50);
     tgJump(e,'leap',tx,clamp(P.y-150,74,130),44,()=>{st.hold=1;tgB(e,16,end)})};// 自機の前方へ跳び退いて、そのまま隙になる
-  tgJump(e,'pounce',P.x,P.y,ph2?52:58,()=>{st.hold=1;tgB(e,32,()=>{let w=0;if(Math.hypot(P.x-e.x,P.y-e.y)<95*BZ(e))w=tgClaw(e,ph2);
+  // 飛びかかりは、自機の真上ではなく手前に着地する
+  const pd=Math.max(1,Math.hypot(P.x-e.x,P.y-e.y)),pk=Math.max(0,pd-60*BZ(e))/pd;
+  tgJump(e,'pounce',e.x+(P.x-e.x)*pk,e.y+(P.y-e.y)*pk,ph2?52:58,()=>{st.hold=1;tgB(e,32,()=>{let w=0;if(Math.hypot(P.x-e.x,P.y-e.y)<95*BZ(e))w=tgClaw(e,ph2);
     tgB(e,w,()=>{if(alive(e,'saw')){st.hold=1;tgB(e,tgSpin(e),leap)}else leap()})})})}
 
 
