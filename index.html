@@ -1340,9 +1340,9 @@ function mukade(){hold=1;playSong('boss');cam({zoom:1,p:0,sway:0,sp:0.8,ang:0,sp
   e.upd=mukUpd;e.api=MUKAPI;e.bodyHit=mukBody;
   e.bombHit=()=>mukHead(e,headOpen(e)?6:18);
   e.lvL=4;lvApply(e,4,lvI());boss=e;E.push(e)}
-// 頭の装甲：壊すと弱点が出る。装甲があっても、熱線を撃ち終えた後と、熱線を阻止した後は、しばらく過熱して開く
+// 頭の装甲：壊すと弱点が出る。熱線を撃ち終えた後と、熱線を阻止した後は、しばらく過熱して遅くなる
 const mukArm01=e=>clamp(e.arm.hp/e.arm.mhp,0,1);// 頭の装甲の残り（1→0）
-const headOpen=e=>e.armorOff||(e.ovh&&e.t<e.ovh);
+const headOpen=e=>!!e.armorOff;
 function trailAt(e,D){const tr=e.trail;let acc=0;for(let i=tr.length-1;i>0;i--){const a=tr[i],b=tr[i-1],l=Math.hypot(a.x-b.x,a.y-b.y);if(acc+l>=D){const k=(D-acc)/(l||1);return[a.x+(b.x-a.x)*k,a.y+(b.y-a.y)*k,Math.atan2(a.y-b.y,a.x-b.x)]}acc+=l}const z=tr[0];return[z.x,z.y,Math.PI/2]}
 const EXSRC={"S": ["bakuhatsu_h#0", "bakuhatsu_h#1", "bakuhatsu_h#2", "bakuhatsu_h#3", "bakuhatsu_h#4"], "M": ["bakuhatsu_h#5", "bakuhatsu_h#6", "bakuhatsu_h#7", "bakuhatsu_h#8", "bakuhatsu_h#9", "bakuhatsu_h#10", "bakuhatsu_h#11"], "L": ["bakuhatsu_h#12", "bakuhatsu_h#13", "bakuhatsu_h#14", "bakuhatsu_h#15", "bakuhatsu_h#16", "bakuhatsu_h#17", "bakuhatsu_h#18", "bakuhatsu_h#19"], "B": ["bakuhatsu_h#20", "bakuhatsu_h#21", "bakuhatsu_h#22", "bakuhatsu_h#23", "bakuhatsu_h#24", "bakuhatsu_h#25", "bakuhatsu_h#26", "bakuhatsu_h#27", "bakuhatsu_h#28", "bakuhatsu_h#29"], "D": ["bakuhatsu_h#30", "bakuhatsu_h#31", "bakuhatsu_h#32", "bakuhatsu_h#33", "bakuhatsu_h#34", "bakuhatsu_h#35", "bakuhatsu_h#36", "bakuhatsu_h#37"]};
 let EXG=null;{const ld=u=>new Promise(r=>{const im=sprImg();im.onload=()=>{const c2=mkL(im);c2.getContext('2d').drawImage(im,0,0);r(c2)};im.src=u});const o={};Promise.all(Object.keys(EXSRC).map(k=>Promise.all(EXSRC[k].map(ld)).then(v=>o[k]=v))).then(()=>{EXG=o})}
@@ -1384,7 +1384,7 @@ function mukUpd(e){lvTick(e);const t=e.t,lost=e.N-e.segs.length;
     if(!e.tail.alive&&e.segs.length&&t%34===0){const g=e.segs[e.segs.length-1],g2=e.segs[Math.max(0,e.segs.length-2)],a=Math.atan2(g.y-g2.y,g.x-g2.x);for(const da of[-0.25,0,0.25])fire(g.x,g.y,a+da,1.6,0,1)}
     // 砲台の節を失うほど、残った節の継ぎ目から蒸気が噴く（予告つきの小さな円）
     {const gl=MKC.guns.length-e.segs.filter(g=>g.gun).length;if(gl>0&&e.segs.length&&t%Math.round(150/gl)===0){const g=e.segs[(Math.random()*e.segs.length)|0];A.zone(g.x,g.y,14,32,10,{mute:1})}}
-    // 瀕死の技「焔走り」：頭の体力が残り25%で一度だけ、炎の跡を残す突進を2連続。終わると頭が長く開く
+    // 瀕死の技「焔走り」：頭の体力が残り25%で一度だけ、炎の跡を残す突進を2連続。終わるとしばらく遅くなる
     if(!e.lastQ&&!e.lastDone&&e.head.hp<e.head.mhp*0.25){e.lastQ=2;e.lastDone=1;e.lastT=t;e.modeT=0;e.mode=0;rageFx(e,{})}
     if(e.rage){e.mode=0;e.modeT=2}// 咆哮の間は次の行動を選ばない
     if(e.mode===3&&e.lastFire&&e.cw<=0&&t%4===0)A.line(e.x-Math.cos(e.ang)*20,e.y-Math.sin(e.ang)*20,e.x,e.y,9,0,50,{fire:1});
@@ -1563,7 +1563,7 @@ const BZ=e=>(e&&e.def&&e.def.size)||1; // ボスの拡大率（体に結びつ�
 // ボスごとの耐久の倍率：その面に着く頃の想定強化（2面:強化1・機匠玉0、3面:2・1、4面:3・1、5面:3・2、6面:4・2、7面以降:5・2）で、
 // 撃破時間が序盤(〜5面)約30〜45秒、中盤(6〜10面)約45〜60秒、終盤(11〜14面)約60〜80秒、麒麟約90秒になるよう、自動試験の撃破時間から決めた値
 const HPK={deer:1.35,spider:1.5,tanuki:1.05,phoenix:0.68,tiger:1.76,snake:1.04,kasha:1.85,fox:1.35,genbu:1.13,tengu:2.54,seiryu:1.37,nue:2.29,kyubi:2.21,kirin:2.39};
-// 武器レベルでボスの硬さを変える：核を守る装甲も核も少しだけ変える（どの武器でも、レベルが上がるほど装甲を早く壊せる範囲に抑える）。核が開く時間（好機）はレベルが低いほど長い
+// 武器レベルでボスの硬さを変える：核を守る装甲も核も少しだけ変える（どの武器でも、レベルが上がるほど装甲を早く壊せる範囲に抑える）
 // 倍率は武器レベル1〜5の順。レベル5は今までどおり。ボスの登場時のレベルで決め、ボス戦の途中で撃墜されてレベルが下がったら、その分だけ柔らかくする（残りの割合は保つ）
 const LV_ARM=[0.6,0.65,0.7,0.7,0.7],LV_CORE=[0.8,0.85,0.9,0.95,1],LV_OPEN=[1.6,1.4,1.3,1.15,1];
 const lvI=()=>clamp((pow|0)-1,0,4);
@@ -1575,16 +1575,19 @@ function lvApply(e,from,to){const fa=LV_ARM[to]/LV_ARM[from],fc=LV_CORE[to]/LV_C
   if(e.k==='rig'){for(const id of lvArmIds(e))lvScaleP(e.P[id],fa);if(e.core)lvScaleP(e.core,fc);e.mhp=e.list.reduce((s,p)=>s+p.mhp,0)}
   else if(e.k==='muk'&&e.head)lvScaleP(e.head,fc);e.lvL=to}
 function lvTick(e){if(e.lvL===undefined)return;const now=lvI();if(now<e.lvL&&!e.dying)lvApply(e,e.lvL,now)}
+// カバーの硬さの調整：戦い全体の長さと、カバーを壊すまでの長さがそろうようにする
+const GUK={deer:0.85,spider:0.6,tanuki:1.15,phoenix:1.4,tiger:0.75,kasha:0.5,fox:0.6,genbu:0.7,seiryu:0.6,kyubi:0.85,kirin:0.9};
 function mkRig(def){const k=(1+rank*0.35)*(1+stage*0.08)*(HPK[Object.keys(RIGS).find(n=>RIGS[n]===def)]||1);const e={k:'rig',boss:1,def,pal:def.pal,x:def.x0??CX,y:def.y0??-90,rot:def.rot0??Math.PI/2,sc:0.45,t:0,inv:1,ph:1,flash:0,r:20,score:60000,
     P:{},list:[],busy:90,cd:{},introT:def.introT||170,partsGone:0,partsTot:0,hitTaken:0,startT:T,vx:0,vy:0,ghosts:[],st:{}};
   for(const p0 of def.parts){const p=Object.assign({},p0);p.sh=p0.sh;p.hp=(p0.hp||0)*k;p.mhp=p.hp;p.fl=0;p.gone=false;p.wx=e.x;p.wy=e.y;p.wa=0;p.ws=1;e.P[p.id]=p;e.list.push(p);if(p.hp>0&&!p.core)e.partsTot++}
   e.draw=[...e.list].sort((a,b)=>a.z-b.z);e.core=e.P[def.core];e.mhp=e.list.reduce((s,p)=>s+p.mhp,0);e.hp=e.mhp;
-  e.upd=rigUpd;e.api=RIGAPI;e.bodyHit=rigBody;e.bombHit=()=>rigBombHit(e);if(def.init)def.init(e);rigFK(e);e.lvL=4;lvApply(e,4,lvI());boss=e;E.push(e);playSong('boss');return e}
+  e.upd=rigUpd;e.api=RIGAPI;e.bodyHit=rigBody;e.bombHit=()=>rigBombHit(e);if(def.init)def.init(e);rigFK(e);{const g=GUK[Object.keys(RIGS).find(n=>RIGS[n]===def)]||1;if(g!==1){for(const id of lvArmIds(e))lvScaleP(e.P[id],g);e.mhp=e.list.reduce((s,p)=>s+p.mhp,0);e.hp=e.mhp}}e.lvL=4;lvApply(e,4,lvI());boss=e;E.push(e);playSong('boss');return e}
 function rigFK(e){for(const p of e.list){if(p.free){p.cx=p.wx;p.cy=p.wy;continue}let px,py,pa,ps;if(p.par){const q=e.P[p.par];px=q.wx;py=q.wy;pa=q.wa;ps=q.ws}else{px=e.x;py=e.y;pa=e.rot;ps=e.sc*(e.def.size||1)}
   const ext=p.par?(e.P[p.par].ext??1):1,ca=Math.cos(pa),sa=Math.sin(pa),ox=p.x*ext,oy=p.y;p.wx=px+(ox*ca-oy*sa)*ps;p.wy=py+(ox*sa+oy*ca)*ps;p.wa=pa+p.a;p.ws=ps*(p.s??1);
   const hx=(p.hx||0)*(p.ext??1),hy=p.hy||0,c2=Math.cos(p.wa),s2=Math.sin(p.wa);p.cx=p.wx+(hx*c2-hy*s2)*p.ws;p.cy=p.wy+(hx*s2+hy*c2)*p.ws}}
 const rp=(e,id)=>e.P[id],alive=(e,id)=>e.P[id]&&!e.P[id].gone;
-function armored(e,p){if(p.core&&e.st&&e.st.boE&&e.t<e.st.boE)return false;if(p.armorFn)return p.armorFn(e);return!!p.armor&&p.armor.some(id=>alive(e,id))}
+// 全ボス共通の決まり：守りの部位（カバー）を壊すまで核には攻撃が通らない。壊した後は開いたまま
+function armored(e,p){if(p.armorFn)return p.armorFn(e);return!!p.armor&&p.armor.some(id=>alive(e,id))}
 // 部位の先端など、部位の座標系の点を画面座標にする
 function lp(p,lx,ly=0){const c2=Math.cos(p.wa),s2=Math.sin(p.wa),ex=p.ext??1;return[p.wx+(lx*ex*c2-ly*s2)*p.ws,p.wy+(lx*ex*s2+ly*c2)*p.ws]}
 function rigDmg(e,p,d){if(e.inv||e.dying||p.gone)return;d*=(e.dmul||1)*(p.dmul||1);p.hp-=d;p.fl=3;score+=10;if(p.core&&e.def.last)p.hp=Math.max(p.hp,p.mhp*(e.st.lastDone?lastFloor(e.t-e.st.lastT,e.st.lastD):0.2));if(p.hp<=0)rigBreak(e,p)}
@@ -1594,8 +1597,8 @@ const lastFloor=(u,d)=>u>=d?0:0.25*(1-u/d);
 function desc(e,id){const out=[];for(const p of e.list)if(p.par===id){out.push(p);out.push(...desc(e,p.id))}return out}
 function rigBreak(e,p){if(p.gone)return;p.gone=true;p.hp=0;
   if(p.core){if(e.def.onDeath&&e.def.onDeath(e))return;e.dying=1;e.inv=1;hitstop=14;coinify();HZS=[];BEAMS=BEAMS.filter(b=>b.e!==e);shakeIt(10);vib([60,40,120]);armorBoom();return}
-  {const key=Object.keys(e.P).find(k=>e.P[k]===p);// 破損の衝撃：重要な部位(def.key)を壊した瞬間、ボスがよろめき核が2秒開く。def.onBreak で残骸の技などへ切り替える
-   if(key&&e.def.key&&e.def.key.includes(key)&&!e.dying){e.st.bp=1;bpOpen(e,120);e.st.stun=e.t+60;shakeIt(4)}
+  {const key=Object.keys(e.P).find(k=>e.P[k]===p);// 破損の衝撃：重要な部位(def.key)を壊した瞬間、ボスがよろめく。def.onBreak で残骸の技などへ切り替える
+   if(key&&e.def.key&&e.def.key.includes(key)&&!e.dying){e.st.bp=1;e.st.stun=e.t+60;shakeIt(4)}
    if(key&&e.def.onBreak)e.def.onBreak(e,key)}
   const fall=[p,...(p.keep?[]:desc(e,p.id))];for(const q of fall){q.gone=true;FX.push({k:'rdb',p:q,e,x:q.wx,y:q.wy,a:q.wa,s:q.ws,vx:rnd(-1.6,1.6),vy:rnd(-1.2,1.6),va:rnd(-0.2,0.2),t:0,l:60})}
   e.partsGone++;boomAt(p.cx,p.cy,2,true);fragsAt(p.cx,p.cy,7);for(let i=0;i<5;i++)steam(p.cx,p.cy,rnd(0,TAU),1.4,1);score+=3000*(1+rank);hitstop=Math.max(hitstop,4);shakeIt(4);vib(40);partBoom();
@@ -2152,7 +2155,7 @@ RIGS.tanuki={pal:{a:'#c9a05a',b:'#3d5a3a',c:'#e08a3a',d:'#5a3a22',g:'#ffd070',o:
    st.hpPrev=e.hp;
    if(st.stun&&t>st.stun)st.stun=0;e.dmul=st.stun?1.6:1;
    // 腹の膨らみ：膨らんでいる間は袋に弾がよく効き、削り切ると腹鼓を止められる
-   let inf=0;if(st.inf){const k=t-st.inf;inf=clamp(k/40,0,1);if(bag&&!bag.gone&&bag.hp<st.infHp-bag.mhp*0.12){st.inf=0;st.drum=0;inf=0;B2.sx=0.85;B2.sy=0.85;for(let q=0;q<12;q++)steam(e.x+rnd(-14,14),e.y+rnd(-14,14),rnd(0,TAU),1.6,1);boomAt(bag.cx,bag.cy,1,true);score+=1500;playSE('b2',0.5,0,0.8);st.bp=1;bpOpen(e,120);st.stun=t+120;e.busy=Math.max(e.busy,120)}// 腹鼓を止めると腹袋が裂け、心臓が開く
+   let inf=0;if(st.inf){const k=t-st.inf;inf=clamp(k/40,0,1);if(bag&&!bag.gone&&bag.hp<st.infHp-bag.mhp*0.12){st.inf=0;st.drum=0;inf=0;B2.sx=0.85;B2.sy=0.85;for(let q=0;q<12;q++)steam(e.x+rnd(-14,14),e.y+rnd(-14,14),rnd(0,TAU),1.6,1);boomAt(bag.cx,bag.cy,1,true);score+=1500;playSE('b2',0.5,0,0.8);st.bp=1;st.stun=t+120;e.busy=Math.max(e.busy,120)}// 腹鼓を止めるとよろめく
      else if(k>=40){st.inf=0;st.drum=t;for(let i=0;i<3;i++)bl(e,8+i*28,()=>{if(!st.drum)return;A.ring(e.x,e.y,16,1.2+i*0.15,0.55,0,0);playSE('b2',0.4,0,1.6)});bl(e,96,()=>st.drum=0)}}
    if(bag)bag.dmul=st.inf?2:1;
    if(st.hop){const k=(t-st.hop.t0)/st.hop.d;if(k>=1){st.hop=null;e.lift=1;e.sc=1;B2.sx=1.25;B2.sy=0.8;if(st.big){zoneHit('dust',e.x,e.y,36);A.ring(e.x,e.y,18,1.3,0.5,1,1);playSE('b4',0.5,0,1.2);st.big=0}}else{const h=Math.sin(k*Math.PI);e.x=st.hop.x0+(st.hop.x1-st.hop.x0)*k;e.y=st.hop.y0+(st.hop.y1-st.hop.y0)*k;e.sc=1+h*(st.big?0.45:0.12);e.lift=1+h*(st.big?3:1);B2.sx=0.9;B2.sy=1.12}}
@@ -2338,10 +2341,9 @@ const TGI=n=>[{t:'i',n:'tg_'+n}];
 RIGS.tiger={pal:{a:'#e8ecf0',b:'#a8b0bc',c:'#20242a',d:'#606874',g:'#7fd8ff',o:'#101418'},core:'core',yHome:110,
  parts:[
   PT('body',null,0,0,TGI('body'),{block:17,body:15,z:3}),
-  PT('core','body',0.5,0,TGI('core'),{hp:430,r:8,core:1,armorFn:e=>alive(e,'shoulder')&&!tgOpen(e),z:4}),
+  PT('core','body',0.5,0,TGI('core'),{hp:430,r:8,core:1,armorFn:e=>alive(e,'shoulder'),z:4}),
   PT('shoulderX','body',0.5,0,TGI('armX'),{z:3.5,showIf:e=>!alive(e,'shoulder')}),
-  PT('shoulder','body',0.5,0,TGI('arm'),{hp:150,r:13,z:5,showIf:e=>!tgOpen(e)}),
-  PT('shoulderO','body',0.5,0,TGI('armO'),{z:5,showIf:e=>alive(e,'shoulder')&&tgOpen(e)}),
+  PT('shoulder','body',0.5,0,TGI('arm'),{hp:150,r:13,z:5}),
   PT('uFL','body',13.0,11.5,TGI('upFL'),{a:1.0,z:2}),
   PT('lFL','uFL',13.45,0,TGI('loFL'),{z:1}),
   PT('blFL','lFL',17.18,0,TGI('clawL'),{hp:60,r:6,hx:7,z:1}),
@@ -2413,7 +2415,7 @@ function tgLand(e,kind){const st=e.st;const big=kind==='rev';for(let k=0;k<(redu
   A.ring(e.x,e.y,big?12:(e.ph>=2?10:8),1.3,0.5,0,1);if(big){shakeIt(7);bl(e,12,()=>A.ring(e.x,e.y,12,1.05,0.5,0,1))}}
 // 台本の中断に使う合図：中断すると番号が変わり、予約済みの続きは実行されない
 const tgB=(e,d,fn)=>{const k=e.st.tok|0;bl(e,d,()=>{if((e.st.tok|0)===k)fn()})};
-// 大技の阻止：予告中に、その技を出す部位（爪・鋸）を壊すと技が止まり、体勢が崩れて炉が開く
+// 大技の阻止：予告中に、その技を出す部位（爪・鋸）を壊すと技が止まり、体勢が崩れる
 function tgStop(e,why){const st=e.st;st.tok=(st.tok|0)+1;HZS=HZS.filter(h=>h.own!==e);st.spin=0;st.claw=null;st.watch=null;st.crouch=0;st.roar=0;st.jump=null;
   shakeIt(4);playSE('steam',0.7,0,0.8);const c2=rp(e,'core');for(let k=0;k<(reduceFx?4:8);k++)steam(c2.cx,c2.cy,rnd(0,TAU),1.3,1);
   st.open=e.t;st.openD=110;st.hold=0;e.busy=9999;bl(e,110,()=>{e.busy=30})}
@@ -2475,8 +2477,8 @@ RIGS.kasha={pal:{a:'#2a2a2e',b:'#e07a2a',c:'#c8402a',d:'#5a5a60',g:'#ffb040',o:'
  parts:[PT('body',null,0,0,KSI('body'),{block:14,body:12,z:3}),PT('boiler','body',-15.18,0,KSI('boiler'),{z:4}),
   PT('chim','body',-24.15,0,KSI('chim'),{hp:55,r:6,z:6}),PT('chimX','body',-24.15,0,KSI('chimX'),{z:6,showIf:e=>!alive(e,'chim')}),
   // 火炉の扉：閉じた絵／開いた絵／壊れた絵を切り替える。核（炎）は扉が開いているか壊れたときだけ見え、そのときだけ撃てる
-  PT('door','body',3.8,0,KSI('door'),{hp:70,r:9,z:6,showIf:e=>!e.st.doorOpen}),PT('doorO','body',3.8,0,KSI('doorO'),{z:6,showIf:e=>alive(e,'door')&&e.st.doorOpen}),PT('doorX','body',3.8,0,KSI('doorX'),{z:5.5,showIf:e=>!alive(e,'door')}),
-  PT('furnace','body',5.52,0,KSI('core'),{hp:205,r:6,core:1,armor:['door'],armorFn:e=>alive(e,'door')&&!e.st.doorOpen,z:6.5,showIf:e=>!alive(e,'door')||e.st.doorOpen}),
+  PT('door','body',3.8,0,KSI('door'),{hp:70,r:9,z:6}),PT('doorX','body',3.8,0,KSI('doorX'),{z:5.5,showIf:e=>!alive(e,'door')}),
+  PT('furnace','body',5.52,0,KSI('core'),{hp:205,r:6,core:1,armor:['door'],z:6.5,showIf:e=>!alive(e,'door')}),
   PT('wh0','body',7.5,18.5,KSI('wheel'),{hp:45,r:7,z:7}),PT('wx0','body',7.5,18.5,KSI('wheelX'),{z:7,showIf:e=>!alive(e,'wh0')}),
   PT('wh1','body',7.5,-18.5,KSI('wheel'),{hp:45,r:7,z:7}),PT('wx1','body',7.5,-18.5,KSI('wheelX'),{z:7,showIf:e=>!alive(e,'wh1')}),
   PT('wh2','body',-12.5,18.5,KSI('wheel'),{hp:45,r:7,z:2}),PT('wx2','body',-12.5,18.5,KSI('wheelX'),{z:2,showIf:e=>!alive(e,'wh2')}),
@@ -2496,8 +2498,8 @@ RIGS.kasha={pal:{a:'#2a2a2e',b:'#e07a2a',c:'#c8402a',d:'#5a5a60',g:'#ffb040',o:'
      if(k>PD-32&&t%3===0)for(let i=0;i<4;i++)if(alive(e,'wh'+i)){const q=rp(e,'wh'+i);spark(q.cx,q.cy)}
      if(k>=PD){st.mode='cross';st.n=cr<0.4?3:2;st.k=0;st.dir=e.x<CX?1:-1;st.doorOpen=false;kashaNext(e)}}
    else{const c0=st.cross;
-     // 脱輪：横断中に画面の中で車輪を壊すと、火車が横滑りして止まり、扉が開く
-     const whN=4-wl;if(st.whN!=null&&whN<st.whN&&t>=c0.t0&&e.x>20&&e.x<W-20){st.mode='park';st.pT=t-10;st.px=clamp(e.x,60,W-60);st.dir=-c0.dir;st.bp=1;bpOpen(e,110);shakeIt(5);playSE('b4',0.5,0,1.1);for(let k=0;k<(reduceFx?5:10);k++)spark(e.x+rnd(-14,14),e.y+rnd(-8,8))}
+     // 脱輪：横断中に画面の中で車輪を壊すと、火車が横滑りして止まる
+     const whN=4-wl;if(st.whN!=null&&whN<st.whN&&t>=c0.t0&&e.x>20&&e.x<W-20){st.mode='park';st.pT=t-10;st.px=clamp(e.x,60,W-60);st.dir=-c0.dir;st.bp=1;shakeIt(5);playSE('b4',0.5,0,1.1);for(let k=0;k<(reduceFx?5:10);k++)spark(e.x+rnd(-14,14),e.y+rnd(-8,8))}
      st.whN=whN;
      if(st.mode==='park'){}
      else if(c0.ch){// 斜めの突進：予告の帯に沿って走り抜け、通った跡が燃える
@@ -2863,41 +2865,39 @@ RIGS.kirin={pal:{a:'#e8c050',b:'#3aa88a',c:'#f4f2ec',d:'#8a6a2a',g:'#fff8c0',o:'
   {n:'cross',cd:360,dur:150,ok:e=>e.ph>=2,run:e=>{A.beam(e,'jewel',0,b=>Math.PI/2-0.5,60,80,20);A.beam(e,'jewel',0,b=>Math.PI/2+0.5,60,80,20)}}]};
 /* ========== ボス戦の共通改修（白虎・鵺で決めた方式を他のボスへ広げる）：BP に書いたボスだけに効く ========== */
 // co：大技の最中に重ねる軽い技（遅れのフレーム数つき）。大技の間も気を抜けないようにする
-// sig：大技。parts の部位を予告(tele)中に壊すと技が止まり（阻止）、炉が120フレーム開く。出し切った後も rec フレームだけ炉が開く（大技の後の隙）
+// sig：大技。parts の部位を予告(tele)中に壊すと技が止まり、よろめく（阻止）
 // link：その技の後に、続けて出す技（攻撃を台本でつなぐ）
 const BP={
- deer:{co:{beam:[['cross',80]]},sig:{beam:{parts:['hornL','hornR'],tele:64,rec:100}},link:{leap:'cross',dash:'leap'}},
- spider:{co:{wire:[['web',70]]},sig:{wire:{parts:['sL0','sR0','sL1','sR1'],tele:60,rec:90}},link:{sweep:'web',wire:'sweep'}},
- tanuki:{co:{drum:[['pipe',50]]},sig:{drum:{parts:['bag'],tele:140,stop:e=>{e.st.inf=0;e.st.drum=0}},bigjump:{rec:80}}},
- phoenix:{co:{laser:[['feather',80]]},sig:{laser:{parts:['chest'],tele:64,rec:100},orbit:{rec:110}},link:{dive:'rings'}},
- snake:{co:{encircle:[['press',150]]},link:{lunge:'breath'},sig:{laser:{parts:['helm'],tele:60,rec:110,stop:e=>{e.st.breath=0;e.st.lz=0}},encircle:{rec:100}}},
- fox:{co:{bolt:[['spark',60]]},sig:{bolt:{parts:['lens'],tele:55,rec:80},raijin:{rec:60}},link:{tele:'spark',raijin:'bolt'}},
- genbu:{co:{pinball:[['barrage',120],['barrage',260]]},sig:{pinball:{rec:120}},link:{stomp:'barrage'}},
- tengu:{sig:{gust:{parts:['fan'],tele:90,rec:100,stop:e=>{e.st.gust=null}},tornado:{parts:['fan'],tele:40,stop:e=>{e.st.tornado=0}}}},
- seiryu:{co:{water:[['turret',60],['turret',130]],whirl:[['rain',120]]},sig:{water:{rec:100,stop:e=>{e.st.hold=0}}},link:{cloud:'rain'}},
- kyubi:{co:{heat:[['foxfire',70]]},link:{fan:'heat'},sig:{heat:{parts:[0,1,2,3,4,5,6,7,8].map(i=>'tip'+i),tele:62,rec:100},illusion:{parts:['proj'],tele:60,rec:60,stop:e=>{e.ghosts.length=0;e.mosaic=0}}}},
- kirin:{sig:{pillar:{parts:['horn'],tele:62,rec:110}},co:{cross:[['bolt1',90]]},link:{pillar:'jewel',rings:'jewel'}}};
-function bpOpen(e,d){d=Math.round(d*LV_OPEN[lvI()]);e.st.boS=e.t;e.st.boE=e.t+d}
-const bpIsOpen=e=>!!(e.st&&e.st.boE&&e.t<e.st.boE);
+ deer:{co:{beam:[['cross',80]]},sig:{beam:{parts:['hornL','hornR'],tele:64}},link:{leap:'cross',dash:'leap'}},
+ spider:{co:{wire:[['web',70]]},sig:{wire:{parts:['sL0','sR0','sL1','sR1'],tele:60}},link:{sweep:'web',wire:'sweep'}},
+ tanuki:{co:{drum:[['pipe',50]]},sig:{drum:{parts:['bag'],tele:140,stop:e=>{e.st.inf=0;e.st.drum=0}},bigjump:{}}},
+ phoenix:{co:{laser:[['feather',80]]},sig:{laser:{parts:['chest'],tele:64},orbit:{}},link:{dive:'rings'}},
+ snake:{co:{encircle:[['press',150]]},link:{lunge:'breath'},sig:{laser:{parts:['helm'],tele:60,stop:e=>{e.st.breath=0;e.st.lz=0}},encircle:{}}},
+ fox:{co:{bolt:[['spark',60]]},sig:{bolt:{parts:['lens'],tele:55},raijin:{}},link:{tele:'spark',raijin:'bolt'}},
+ genbu:{co:{pinball:[['barrage',120],['barrage',260]]},sig:{pinball:{}},link:{stomp:'barrage'}},
+ tengu:{sig:{gust:{parts:['fan'],tele:90,stop:e=>{e.st.gust=null}},tornado:{parts:['fan'],tele:40,stop:e=>{e.st.tornado=0}}}},
+ seiryu:{co:{water:[['turret',60],['turret',130]],whirl:[['rain',120]]},sig:{water:{stop:e=>{e.st.hold=0}}},link:{cloud:'rain'}},
+ kyubi:{co:{heat:[['foxfire',70]]},link:{fan:'heat'},sig:{heat:{parts:[0,1,2,3,4,5,6,7,8].map(i=>'tip'+i),tele:62},illusion:{parts:['proj'],tele:60,stop:e=>{e.ghosts.length=0;e.mosaic=0}}}},
+ kirin:{sig:{pillar:{parts:['horn'],tele:62}},co:{cross:[['bolt1',90]]},link:{pillar:'jewel',rings:'jewel'}}};
 function bpStop(e,cfg){const st=e.st;st.tok=(st.tok|0)+1;st.bw=null;HZS=HZS.filter(h=>h.own!==e);BEAMS=BEAMS.filter(b=>b.own!==e);if(cfg&&cfg.stop)cfg.stop(e);
   shakeIt(4);playSE('steam',0.7,0,0.8);const cp=e.P[e.def.core];if(cp&&!cp.gone)for(let k=0;k<(reduceFx?4:8);k++)steam(cp.cx,cp.cy,rnd(0,TAU),1.3,1);
-  bpOpen(e,120);e.busy=120;st.stun=e.t+120}
+  e.busy=120;st.stun=e.t+120}
 function bpTick(e){const w=e.st.bw;if(!w)return;if(e.t>w.until){e.st.bw=null;return}if(w.parts.some(p=>!alive(e,p)))bpStop(e,w.cfg)}
 function bpDraw(e){}
 (function bpInstall(){for(const k in BP){const D=RIGS[k],cfg=BP[k];if(!D||!D.atk)continue;for(const a of D.atk)a.cd=Math.round(a.cd*(cfg.cdk||0.85));// 技と技の間の待ちを詰める（攻撃の手を緩めない）
   for(const a of D.atk){const o=a.run,sg=cfg.sig&&cfg.sig[a.n],lk=cfg.link&&cfg.link[a.n];if(!sg&&!lk&&!(cfg.co&&cfg.co[a.n]))continue;
   a.run=e=>{e.st.bp=1;const n0=HZS.length,b0=BEAMS.length;o(e);for(let i=n0;i<HZS.length;i++)HZS[i].own=e;for(let i=b0;i<BEAMS.length;i++)BEAMS[i].own=e;
-    if(sg){const live=(sg.parts||[]).filter(p=>alive(e,p));if(live.length)e.st.bw={parts:live,until:e.t+sg.tele,cfg:sg};if(sg.rec)bl(e,a.dur,()=>bpOpen(e,sg.rec))}
+    if(sg){const live=(sg.parts||[]).filter(p=>alive(e,p));if(live.length)e.st.bw={parts:live,until:e.t+sg.tele,cfg:sg};}
     if(cfg.co&&cfg.co[a.n])for(const[n2,d2]of cfg.co[a.n]){const b=D.atk.find(x=>x.n===n2);if(b)bl(e,d2,()=>{if(!b.ok||b.ok(e))b.run(e)})}// 同時に重ねる技（風の中で刃を撃つなど）
     if(lk){const b=D.atk.find(x=>x.n===lk);bl(e,a.dur,()=>{if(b&&(!b.ok||b.ok(e))&&!e.hideAll){e.busy=Math.max(e.busy,b.dur);e.cd[b.n]=b.cd;b.run(e)}})}}}}})();
 
 
-// 麒麟の最後の大技「終の光」：一度だけ。光の柱→交差光線と続き、出し切ると宝玉が長く開く（最後の反撃の好機）
+// 麒麟の最後の大技「終の光」：一度だけ。光の柱→交差光線と続き、出し切るとしばらく動きが止まる
 function kirinFinal(e){const st=e.st,D=e.def;st.fin=1;st.finE=e.t+420;st.bp=1;e.busy=420;rageFx(e,{big:1,d:96});
   const run=n=>{const a=D.atk.find(x=>x.n===n);if(a&&(!a.ok||a.ok(e)))a.run(e)},
     // 雷：角があれば縦横2本ずつの柱、角を壊していれば自機を狙う1本ずつの雷（壊した分だけ弱いが、必ず落ちる）
-    zap=()=>{const a=D.atk.find(x=>x.n===(alive(e,'horn')?'pillar':'bolt1'));if(a)a.run(e)};bl(e,110,zap);bl(e,170,()=>run('jewel'));bl(e,200,()=>run('cross'));bl(e,250,zap);bl(e,400,()=>{bpOpen(e,150);})}// 雷・宝玉弾・交差光線を重ねる
-// 玄武：甲羅で跳ね回っている間は無敵（弾は甲羅に弾かれる）。追尾弾も狙わない。出し切った後に炉が開く
+    zap=()=>{const a=D.atk.find(x=>x.n===(alive(e,'horn')?'pillar':'bolt1'));if(a)a.run(e)};bl(e,110,zap);bl(e,170,()=>run('jewel'));bl(e,200,()=>run('cross'));bl(e,250,zap);bl(e,400,()=>{})}// 雷・宝玉弾・交差光線を重ねる
+// 玄武：甲羅で跳ね回っている間は無敵（弾は甲羅に弾かれる）。追尾弾も狙わない。出し切ると元に戻る
 RIGS.genbu.hitX=(e,s,d)=>{const g=e.st.pin;if(g&&!g.home&&g.t>=10){const sh=rp(e,'shell');if(Math.hypot(s.x-sh.cx,s.y-sh.cy)<34*sh.ws){spark(s.x,s.y,1);if(T%5===0)sfx('tink');return true}return 'skip'}return false};
 RIGS.genbu.noTarget=e=>{const g=e.st.pin;return !!(g&&!g.home&&g.t>=10)};
 {const m0=RIGS.seiryu.move,p0=RIGS.seiryu.post;
@@ -2905,17 +2905,17 @@ RIGS.genbu.noTarget=e=>{const g=e.st.pin;return !!(g&&!g.home&&g.t>=10)};
  RIGS.seiryu.post=function(e){if(p0)p0.call(this,e);const w=e.st.whirl;if(WZ[1].width||!w||e.t<w.t0-50)return;const on=e.t>=w.t0,k=on?1:(e.t-w.t0+50)/50;c.save();c.globalCompositeOperation='lighter';c.strokeStyle=`rgba(120,200,255,${0.35*k*(reduceFx?0.6:1)})`;c.lineWidth=1.5;
   for(let j=0;j<(reduceFx?2:4);j++){c.beginPath();for(let i=0;i<=40;i++){const a=i/40*TAU*1.5+j*TAU/4-e.t*0.08,r=70-i*1.4;const x=w.x+Math.cos(a)*r,y=w.y+Math.sin(a)*r*0.8;i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}c.restore()}}
 RIGS.seiryu.fewer=1;
-// 鹿：角と背の装甲は重要な部位（壊すとよろめく）。瀕死の技「金剛大跳躍」：自機の位置へ3回続けて跳んで踏みつけ、最後に倒れ込んで核が長く開く
+// 鹿：角と背の装甲は重要な部位（壊すとよろめく）。瀕死の技「金剛大跳躍」：自機の位置へ3回続けて跳んで踏みつけ、最後に倒れ込む
 RIGS.deer.key=['hornL','hornR','back'];
-RIGS.deer.last=e=>{e.busy=330;const lp=e.def.atk.find(a=>a.n==='leap');for(let k=0;k<3;k++)bl(e,20+k*80,()=>lp.run(e));bl(e,270,()=>{bpOpen(e,160);e.st.stun=e.t+160})};
+RIGS.deer.last=e=>{e.busy=330;const lp=e.def.atk.find(a=>a.n==='leap');for(let k=0;k<3;k++)bl(e,20+k*80,()=>lp.run(e));bl(e,270,()=>{e.st.stun=e.t+160})};
 // 蜘蛛：召喚機と前の鋼糸の脚は重要な部位。吊り下がり中は天井からの糸を描く。瀕死の技「夜糸の檻」：画面の外周から鋼糸の檻が3段で縮む（中央は常に安全）
 RIGS.spider.key=['dev','dev2','sL0','sR0'];
 {const p0=RIGS.spider.post;RIGS.spider.post=function(e){if(p0)p0.call(this,e);if(e.st.hang){const h=rp(e,'body');c.save();c.strokeStyle='rgba(220,230,255,0.7)';c.lineWidth=1;c.beginPath();c.moveTo(h.cx+Math.sin(e.t*0.012)*-20,-4);c.lineTo(h.cx,h.cy);c.stroke();c.restore()}}}
-RIGS.spider.last=e=>{e.busy=300;for(let k=0;k<3;k++)bl(e,20+k*60,()=>{const d=22+k*22;A.line(0,d+40,W,d+40,3,50,70,{sk:'wire'});A.line(0,H-d,W,H-d,3,50,70,{sk:'wire'});A.line(d,0,d,H,3,50,70,{sk:'wire'});A.line(W-d,0,W-d,H,3,50,70,{sk:'wire'})});bl(e,240,()=>{bpOpen(e,160);e.st.stun=e.t+160})};
-// 狸：腹袋・煙管・化け葉は重要な部位。瀕死の技「腹鼓三段跳び」：自機へ3回大跳躍し、着地ごとに衝撃の輪。最後に転んで心臓が長く開く
+RIGS.spider.last=e=>{e.busy=300;for(let k=0;k<3;k++)bl(e,20+k*60,()=>{const d=22+k*22;A.line(0,d+40,W,d+40,3,50,70,{sk:'wire'});A.line(0,H-d,W,H-d,3,50,70,{sk:'wire'});A.line(d,0,d,H,3,50,70,{sk:'wire'});A.line(W-d,0,W-d,H,3,50,70,{sk:'wire'})});bl(e,240,()=>{e.st.stun=e.t+160})};
+// 狸：腹袋・煙管・化け葉は重要な部位。瀕死の技「腹鼓三段跳び」：自機へ3回大跳躍し、着地ごとに衝撃の輪。最後に転ぶ
 RIGS.tanuki.key=['bag','pipe','decoy'];
 RIGS.tanuki.last=e=>{for(const g of e.ghosts)if(g.tn)tanukiPop(e,g);if(e.hideAll)tanukiReveal(e,false);e.busy=330;const j=e.def.atk.find(a=>a.n==='bigjump');
-  for(let k=0;k<3;k++)bl(e,20+k*85,()=>j.run(e));bl(e,280,()=>{bpOpen(e,160);e.st.stun=e.t+160})};
+  for(let k=0;k<3;k++)bl(e,20+k*85,()=>j.run(e));bl(e,280,()=>{e.st.stun=e.t+160})};
 // 鳳凰：胸・翼・尾羽は重要な部位。尾羽を失うと、急降下の跡にだけ炎の筋が残る。再誕後は、壊れた翼の所に火花が散る（壊せず、技も出さない）
 RIGS.phoenix.key=['chest','w2L','w2R','tf0'];
 {const m0=RIGS.phoenix.move;RIGS.phoenix.move=function(e,t){m0.call(this,e,t);const st=e.st;
@@ -2924,16 +2924,16 @@ RIGS.phoenix.key=['chest','w2L','w2R','tf0'];
   // 瀕死の技「朱天の落日」：画面の上へ昇り、火の玉となって示した進路を落ち、着地で火の雨に割れる
   if(st.sun){const u=t-st.sun.t0;if(u<60){seek(e,CX,-70,0.12,6)}else if(u===60){st.sun.x=clamp(P.x,40,W-40);st.sun.y=clamp(P.y-20,150,H-80);A.zone(st.sun.x,st.sun.y,30,70,14,{ring:12,nw:1});A.lane(st.sun.x,-20,Math.PI/2,54,50)}
     else if(u<110){e.x=st.sun.x;e.y=-70}else if(u<130){const k=(u-110)/20;e.x=st.sun.x;e.y=-70+(st.sun.y+70)*k;if(t%2===0)for(let k2=0;k2<3;k2++)spark(e.x+rnd(-8,8),e.y+rnd(-8,8),1)}
-    else{shakeIt(8);const r=e.def.atk.find(a=>a.n==='rain');if(r)r.run(e);st.sun=null;bl(e,60,()=>{bpOpen(e,170);st.stun=e.t+170})}}}}
+    else{shakeIt(8);const r=e.def.atk.find(a=>a.n==='rain');if(r)r.run(e);st.sun=null;bl(e,60,()=>{st.stun=e.t+170})}}}}
 RIGS.phoenix.last=e=>{e.busy=330;e.st.dive=null;e.st.orb=null;e.st.cross=null;e.st.rain=null;e.st.sun={t0:e.t}};
-// 白虎：爪・鋸・肩装甲は重要な部位。瀕死の技「断鉄・極」：飛びかかりを3連続（各予告40フレーム）、最後の重着地の後に炉が長く開く
+// 白虎：爪・鋸・肩装甲は重要な部位。瀕死の技「断鉄・極」：飛びかかりを3連続（各予告40フレーム）、最後の重着地の後にしばらく止まる
 RIGS.tiger.key=['blFL','blFR','saw','shoulder'];
 // 途中の技を打ち切るときは、尾の回転・爪・構え・予告も一緒に片づける（回転を止める予約も取り消されるため）
 RIGS.tiger.last=e=>{const st=e.st;st.tok=(st.tok|0)+1;st.jump=null;st.spin=0;st.claw=null;st.watch=null;st.crouch=0;st.roar=0;HZS=HZS.filter(h=>h.own!==e);st.hold=1;e.busy=9999;
   tgJump(e,'pounce',P.x,P.y,40,()=>tgB(e,8,()=>tgJump(e,'pounce',P.x,P.y,40,()=>tgB(e,8,()=>tgJump(e,'rev',P.x,P.y,40,()=>{st.open=e.t;st.openD=170;st.hold=0;tgB(e,170,()=>{e.busy=30})})))))};
 /* ========== 再設計 第3弾：7〜15面（部位を壊すと技が別の形に変わる、瀕死の固有技） ========== */
 const bpRun=(e,n)=>{const a=e.def.atk.find(x=>x.n===n);if(a)a.run(e)};
-const bpEnd=(e,d,lab)=>bl(e,d,()=>{bpOpen(e,160);e.st.stun=e.t+160});
+const bpEnd=(e,d,lab)=>bl(e,d,()=>{e.st.stun=e.t+160});
 // 7 大蛇：兜と砲台の節は重要。節を失うとその場で残骸が暴れて弾を撒き、爆ぜる。兜を失うと光線は溜めの短い1発に
 RIGS.snake.key=['helm'];
 // 中継機構（s10）を壊すと後ろ半分が脱落する元の処理（部位そのものを受け取る）を残したまま、残骸の弾を足す
@@ -2981,7 +2981,7 @@ const scuRun=e=>{steamSE(e);const Z=SCU,m=(Z.n-1)/2,k=P.x-m*Z.sp<10?0:P.x+m*Z.sp
   for(let i=0;i<Z.n;i++){const bt=scuBoom(q,i);if(u>=bt)continue;const[a,b]=scuPos(q,u,i),f=u<st0?0:(u-st0)/(bt-st0),k=u<Z.up?0.5+0.5*u/Z.up:1+0.55*f*f,red=u<Z.up?(u>>2)&1:f>0&&(reduceFx?f>0.5:(u>>(f>0.6?1:2))&1),rot=u<Z.up?u*0.03:Math.min(u,st0)*0.35;
    dS(g.s,a+5,b+8,sz*k,rot,0.8);dot2(1,a,b,Z.hr*(1.3+f),0.25+0.45*f);dS(red?redS(g):g.n,a,b,sz*k,rot)}}}
 RIGS.genbu.atk.push({n:'quake',cd:300,dur:scuEnd+4,ok:e=>!alive(e,'shead')&&!e.st.pin,run:scuRun});
-RIGS.genbu.last=e=>{e.busy=300;bpOpen(e,300);for(let k=0;k<3;k++)bl(e,30+k*60,()=>{A.ring(e.x,e.y,14,1.2,0.5,0,1);for(let i=0;i<(reduceFx?4:8);i++)steam(e.x,e.y,rnd(0,TAU),2,1)})};
+RIGS.genbu.last=e=>{e.busy=300;for(let k=0;k<3;k++)bl(e,30+k*60,()=>{A.ring(e.x,e.y,14,1.2,0.5,0,1);for(let i=0;i<(reduceFx?4:8);i++)steam(e.x,e.y,rnd(0,TAU),2,1)})};
 // 11 天狗：団扇を失うと、翼の羽ばたきで短い突風に（翼が残っている間）。両翼を失うと地上へ降り、跳び蹴りの突進に。
 RIGS.tengu.key=['fan','mask','w2L','w2R'];
 RIGS.tengu.atk.push({n:'wgust',cd:380,dur:150,ok:e=>!alive(e,'fan')&&(alive(e,'w2L')||alive(e,'w2R')),run:e=>{e.st.gust={t:0,short:1,dir:P.x<CX?-1:1}}});
@@ -2995,7 +2995,7 @@ const TKR=44,TKW=42,TKF=56;// 上昇、進路の予告、駆け抜ける長さ
 {const m0=RIGS.tengu.move;RIGS.tengu.move=function(e,t){const st=e.st,k=st.tk;if(!k){m0.call(this,e,t);return}
   const x0=e.x,y0=e.y,r0=e.rot;m0.call(this,e,t);e.x=x0;e.y=y0;e.rot=r0;const u=k.u++;
   for(const s2 of[1,-1]){const n=s2>0?'L':'R',f=k.run?0.75:1.9+Math.sin(t*0.5)*0.5;if(alive(e,'w1'+n))rp(e,'w1'+n).a=s2*f}
-  if(k.back){e.y+=(100-e.y)*0.07;e.x+=(CX-e.x)*0.05;turnTo(e,Math.PI/2,0.1);tenguWind(e,0);if(u>44){st.tk=null;e.busy=0;bpOpen(e,160);st.stun=e.t+160}return}
+  if(k.back){e.y+=(100-e.y)*0.07;e.x+=(CX-e.x)*0.05;turnTo(e,Math.PI/2,0.1);tenguWind(e,0);if(u>44){st.tk=null;e.busy=0;st.stun=e.t+160}return}
   if(!k.a&&k.a!==0){// 身を沈めてから真上へ抜ける
     if(u<14)e.y+=0.7;else e.y-=Math.min(11,(u-13)*0.7);turnTo(e,-Math.PI/2,0.2);tenguWind(e,0.4,P.x<CX?1:-1);if(u<TKR)return;k.a=0;k.u=0;k.n=0}
   const q=k.u-1;
@@ -4011,7 +4011,7 @@ function hudImg(){const M=HG.M,near=(x,y,r)=>Math.hypot(P.x*S-x,P.y*S-y)<r?0.35:
     if(bossF<0.25&&T%10===0)gPuff.push({x:bx+HG.btube.width-30,y:by+8,t:0});
     vx.restore()}}
 // 計器のボス体力：倒れる条件と同じ値を見せる（部位つきは核、百足は頭）。部位の体力は含めない
-function bossLife(b){if(b.k==='rig')return b.core&&!b.core.gone?Math.max(0,b.core.hp/b.core.mhp):0;if(b.k==='muk'&&b.head)return(b.armorOff?0:0.5*mukArm01(b))+0.5*Math.max(0,b.head.hp/b.head.mhp);// 前半は頭の装甲、後半は頭
+function bossLife(b){if(b.k==='rig')return b.core&&!b.core.gone?Math.max(0,b.core.hp/b.core.mhp):0;if(b.k==='muk'&&b.head)return Math.max(0,b.head.hp/b.head.mhp);// 装甲を壊すまでは減らない
   return Math.max(0,b.hp/b.mhp)}
 function bossCritFx(e){if(e.inv&&e.t<(e.introT||0))return;const f=e.k==='rig'?(e.core&&!e.core.gone?e.core.hp/e.core.mhp:0):e.hp/e.mhp;if(!(f<0.35)||f<=0)return;
   const pick=()=>{if(e.k==='rig'){const ps=e.list.filter(p=>!p.gone&&!(p.showIf&&!p.showIf(e)));const p=ps[Math.random()*ps.length|0];return p?[p.cx+rnd(-4,4),p.cy+rnd(-4,4)]:[e.x,e.y]}if(e.segs&&e.segs.length){const g=e.segs[Math.random()*e.segs.length|0];return[g.x,g.y]}return[e.x+rnd(-20,20),e.y+rnd(-20,20)]};
