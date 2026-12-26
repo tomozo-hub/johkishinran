@@ -21,6 +21,7 @@ body{margin:0;background-color:var(--bg);background-image:url("data:image/svg+xm
 </style>
 <style>
 /* 遊んでいる間の画面ロック：ページのスクロール・引っ張って更新・拡大・長押しメニュー・文字選択を止める */
+html.lock #scr,html.lock .tpad .zone{touch-action:none}
 html.lock,html.lock body{overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 </head>
@@ -35,7 +36,7 @@ html.lock,html.lock body{overscroll-behavior:none;touch-action:none;-webkit-user
 <style>
 .wrap{max-width:1100px;margin:0 auto;padding:0 12px}@media(min-width:900px){.wrap{display:grid;grid-template-columns:auto minmax(0,380px);gap:28px;align-items:start;justify-content:center}.side{position:sticky;top:12px}.side .pad{justify-content:flex-start;margin-top:0}.side .help{grid-template-columns:1fr;margin-top:0}}
 .bezel{margin:0 auto;width:fit-content;max-width:100%;padding:clamp(8px,1.6vw,16px);border-radius:6px;background:linear-gradient(160deg,#2a2226,#0e0b0e 60%);box-shadow:0 0 0 1px var(--gold),0 0 0 5px #0e0b0e,0 18px 40px #0009,inset 0 0 0 1px #6a5228}
-#scr{display:block;width:min(calc(100vw - 52px),640px,calc((100svh - 120px)*3/4));min-width:min(100%,260px);aspect-ratio:3/4;height:auto;image-rendering:pixelated;background:#000;border-radius:2px;touch-action:none;outline:none}
+#scr{display:block;width:min(calc(100vw - 52px),640px,calc((100svh - 120px)*3/4));min-width:min(100%,260px);aspect-ratio:3/4;height:auto;image-rendering:pixelated;background:#000;border-radius:2px;touch-action:pan-y;outline:none}
 #scr:focus-visible{box-shadow:0 0 0 3px var(--sky)}
 .pad{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px auto 6px}
 .pad button{font:inherit;font-size:16px;min-height:44px;min-width:96px;padding:6px 18px;border-radius:4px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
@@ -57,7 +58,7 @@ html.lock,html.lock body{overscroll-behavior:none;touch-action:none;-webkit-user
   .bezel{padding:0;border-radius:0;box-shadow:none;background:#000;width:100%;display:grid;justify-items:center}
   #scr{width:var(--cw);min-width:0;border-radius:0}
   .tpad{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px;width:100%;height:calc(100svh - var(--cw)*4/3 - 60px);min-height:120px;margin:0;padding:8px 8px 0}
-  .tpad .zone{display:grid;place-items:center;text-align:center;padding:8px;border:1px dashed var(--gold);border-radius:6px;background:#0d1638;color:var(--mut);font-size:14px;line-height:1.5;touch-action:none;user-select:none;-webkit-user-select:none}
+  .tpad .zone{display:grid;place-items:center;text-align:center;padding:8px;border:1px dashed var(--gold);border-radius:6px;background:#0d1638;color:var(--mut);font-size:14px;line-height:1.5;touch-action:pan-y;user-select:none;-webkit-user-select:none}
   .tbs{display:grid}
   .tpad .tb{font:inherit;font-size:18px;border:1px solid #f07a5a;border-radius:6px;background:var(--shu);color:#fff8ec;touch-action:none;user-select:none;-webkit-user-select:none}
   .pad{height:60px;margin:0;padding:8px;gap:8px;flex-wrap:nowrap}.pad button{flex:1;min-width:0;padding:4px 6px;font-size:15px}
@@ -1129,25 +1130,29 @@ function inp(){let l=K.ArrowLeft||K.KeyA,r=K.ArrowRight||K.KeyD,u=K.ArrowUp||K.K
     const bb=B(1)||B(3),sb=B(9);if(bb&&!gpPrev.b)KD.add('KeyX');if(sb&&!gpPrev.s)KD.add('Enter');if(B(0)&&!gpPrev.a)KD.add('KeyZ');gpPrev={b:bb,s:sb,a:B(0)};break}}catch(e){}
   return{l,r,u,d,f:f||!!touch,ax,ay}}
 function bindTouch(el,base,isPad){
-  el.addEventListener('touchstart',e=>{e.preventDefault();au();if(paused){const t=e.changedTouches[0],r=view.getBoundingClientRect();pauseTap((t.clientX-r.left)/r.width*W,(t.clientY-r.top)/r.height*H);return}
+  // 遊んでいないとき：指を動かさずに離したら「押した」とみなし、動かしたらページを送る
+  let tap=null;const tapAct=t=>{const r=view.getBoundingClientRect(),x=(t.clientX-r.left)/r.width*W,y=(t.clientY-r.top)/r.height*H;if(paused)pauseTap(x,y);else if(st!=='play'){if(isPad)KD.add('Enter');else endTap(x,y)}};
+  el.addEventListener('touchstart',e=>{if(!lockOn){const t=e.changedTouches[0];tap=e.touches.length>1?null:{id:t.identifier,x:t.clientX,y:t.clientY};return}tap=null;e.preventDefault();au();
     if(st==='story'&&!isPad){const t=e.changedTouches[0],r=el.getBoundingClientRect();if(inSkip((t.clientX-r.left)/r.width*W,(t.clientY-r.top)/r.height*H)){KD.add('KeySkip');return}}
     if(st==='sel'){const t=e.changedTouches[0],r=view.getBoundingClientRect();selTap={x:(t.clientX-r.left)/r.width*W,y:(t.clientY-r.top)/r.height*H};return}
     if(st!=='play'){const t=e.changedTouches[0],r=view.getBoundingClientRect();if(isPad)KD.add('Enter');else endTap((t.clientX-r.left)/r.width*W,(t.clientY-r.top)/r.height*H);return}
     if(!isPad&&(e.targetTouches.length>=2||touch&&touch.el!==el)){KD.add('KeyX');return}
     if(touch)return;const t=e.changedTouches[0];touch={id:t.identifier,lx:t.clientX,ly:t.clientY,lt:performance.now(),el,base,fx:0,fy:0}},{passive:false});
-  el.addEventListener('touchmove',e=>{e.preventDefault();if(!touch||touch.el!==el)return;for(const t of e.changedTouches)if(t.identifier===touch.id){
+  el.addEventListener('touchmove',e=>{if(tap){const t=e.changedTouches[0];if(Math.hypot(t.clientX-tap.x,t.clientY-tap.y)>12)tap=null;return}if(!lockOn)return;e.preventDefault();if(!touch||touch.el!==el)return;for(const t of e.changedTouches)if(t.identifier===touch.id){
     const now=performance.now(),dx=t.clientX-touch.lx,dy=t.clientY-touch.ly,dt=Math.max(8,now-touch.lt);touch.lx=t.clientX;touch.ly=t.clientY;touch.lt=now;
     if(P.ent>0||P.dead>0)continue;
     const sp=Math.hypot(dx,dy)/dt,acc=clamp(0.55+sp*1.1,0.55,2.4),k=W/view.getBoundingClientRect().width*touch.base*acc;
     const wk=WT===1?0.84:1;P.x=clamp(P.x+dx*k*wk,8,W-8);P.y=clamp(P.y+dy*k*wk,12,H-10)}},{passive:false});
-  const end=e=>{if(!touch||touch.el!==el)return;for(const t of e.changedTouches)if(t.identifier===touch.id)touch=null};
+  const end=e=>{if(tap&&e.type==='touchend'&&e.changedTouches[0].identifier===tap.id){tap=null;if(e.cancelable)e.preventDefault();au();tapAct(e.changedTouches[0]);return}tap=null;if(!touch||touch.el!==el)return;for(const t of e.changedTouches)if(t.identifier===touch.id)touch=null};
   el.addEventListener('touchend',end);el.addEventListener('touchcancel',end)}
 bindTouch(view,1,false);bindTouch(document.getElementById('tzone'),1.6,true);
 document.getElementById('tBomb').addEventListener('touchstart',e=>{e.preventDefault();au();if(st==='play'||st==='story')KD.add('KeyX');else KD.add('Enter')},{passive:false});
 view.addEventListener('mousedown',ev=>{au();view.focus();if(paused){const r=view.getBoundingClientRect();pauseTap((ev.clientX-r.left)/r.width*W,(ev.clientY-r.top)/r.height*H)}else if(st==='sel'){const r=view.getBoundingClientRect();selTap={x:(ev.clientX-r.left)/r.width*W,y:(ev.clientY-r.top)/r.height*H}}else if(st!=='play'){const r=view.getBoundingClientRect();endTap((ev.clientX-r.left)/r.width*W,(ev.clientY-r.top)/r.height*H)}});
 const bP=document.getElementById('bPause'),bS=document.getElementById('bSnd');
 document.getElementById('bBomb').addEventListener('click',()=>{au();KD.add('KeyX');view.focus()});
-bP.addEventListener('click',()=>{au();if(st==='play')setPause(!paused);view.focus()});
+const coarse=matchMedia('(pointer:coarse)'),atTitle=()=>coarse.matches&&(st==='title'||st==='boot');let bPT=false;
+function syncHelp(){const w=atTitle();if(w!==bPT){bPT=w;bP.textContent=w?'説明を見る':paused?'再開':'一時停止'}}
+bP.addEventListener('click',()=>{if(atTitle()){document.querySelector('.help').scrollIntoView({behavior:reduceFx?'auto':'smooth'});return}au();if(st==='play')setPause(!paused);view.focus()});
 bS.addEventListener('click',()=>{au();muted=!muted;if(master)master.gain.value=muted?0:MVOL;bS.textContent=muted?'音：なし':'音：あり';bS.setAttribute('aria-pressed',String(!muted));view.focus({preventScroll:true})});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&st==='play')setPause(true)});
 // 一時停止中の「タイトルへ戻る」（論理座標の枠）
@@ -1159,7 +1164,7 @@ const inSkip=(x,y)=>st==='story'&&x>W*0.5&&y<H*0.3;// 右上の広い範囲
 function endTap(x,y){KD.add(inSkip(x,y)?'KeySkip':st==='over'&&inB(OVB,x,y)?'Escape':st==='ending'&&endFull&&endT>END_FIN+40&&inB(LPB,x,y)?'KeyX':'Enter')}
 function endBox(b,s,a=1){c.save();c.globalAlpha=a;c.fillStyle='rgba(255,255,255,0.10)';c.fillRect(b.x,b.y,b.w,b.h);c.strokeStyle='#e0a040';c.lineWidth=1;c.strokeRect(b.x+0.5,b.y+0.5,b.w-1,b.h-1);c.restore();dS(TXT(s,16,'#fff0c8','#e0c890'),CX,b.y+b.h/2,1,0,a)}
 function pauseTap(x,y){if(x>=PQB.x&&x<=PQB.x+PQB.w&&y>=PQB.y&&y<=PQB.y+PQB.h)quitToTitle();else setPause(false)}
-function quitToTitle(){paused=false;bP.setAttribute('aria-pressed','false');bP.textContent='一時停止';try{beamChargeStop()}catch(e){}
+function quitToTitle(){paused=false;bP.setAttribute('aria-pressed','false');bPT=false;bP.textContent='一時停止';try{beamChargeStop()}catch(e){}
   E=[];EB=[];PS=[];BEAMS=[];HZS=[];boss=null;IT=[];FX=[];TFX=[];touch=null;KD.clear();saveHi();resetTransient();st='title';tT=121;
   if(BGM.el&&BGM.on){const p=BGM.el.play();if(p&&p.catch)p.catch(()=>{})}}
 function setPause(v){if(BGM.el&&BGM.on){if(v)BGM.el.pause();else{const p=BGM.el.play();if(p&&p.catch)p.catch(()=>{})}}if(!v&&paused&&st==='play'){resumeT=72;P.inv=Math.max(P.inv,90)}paused=v;bP.setAttribute('aria-pressed',String(v));bP.textContent=v?'再開':'一時停止'}
@@ -4104,7 +4109,7 @@ document.addEventListener('dblclick',blockGest,{passive:false});
 async function wakeOn(){try{if('wakeLock' in navigator&&!wakeL&&document.visibilityState==='visible'){wakeL=await navigator.wakeLock.request('screen');wakeL.addEventListener('release',()=>{wakeL=null})}}catch(err){wakeL=null}}
 function wakeOff(){try{if(wakeL)wakeL.release()}catch(err){}wakeL=null}
 document.addEventListener('visibilitychange',()=>{if(lockOn&&document.visibilityState==='visible')wakeOn()});
-function syncLock(){const want=(st==='play'||st==='story'||st==='sel')&&!paused;if(want===lockOn)return;lockOn=want;document.documentElement.classList.toggle('lock',want);if(want)wakeOn();else wakeOff()}
+function syncLock(){syncHelp();const want=(st==='play'||st==='story'||st==='sel')&&!paused;if(want===lockOn)return;lockOn=want;document.documentElement.classList.toggle('lock',want);if(want&&coarse.matches)scrollTo(0,0);if(want)wakeOn();else wakeOff()}
 // 端末が遅いとき（1コマが平均26ミリ秒を超える状態が約2秒続く）は、その面の間だけ陽炎を切る
 // 細かい画面は、遅い状態が続いたらやめる。やめても速くならないとき（省電力で30コマに抑えられている端末など）は、細かい画面に戻す
 let fxSlow=0,fxAvg=16,fxLast=0,fxCnt=0,hqS=0,hqT=0,hqA=0;
