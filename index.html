@@ -1576,7 +1576,7 @@ function lvApply(e,from,to){const fa=LV_ARM[to]/LV_ARM[from],fc=LV_CORE[to]/LV_C
   else if(e.k==='muk'&&e.head)lvScaleP(e.head,fc);e.lvL=to}
 function lvTick(e){if(e.lvL===undefined)return;const now=lvI();if(now<e.lvL&&!e.dying)lvApply(e,e.lvL,now)}
 // カバーの硬さの調整：戦い全体の長さと、カバーを壊すまでの長さがそろうようにする
-const GUK={deer:0.85,spider:0.6,tanuki:1.15,phoenix:1.4,tiger:0.75,kasha:0.5,fox:0.6,genbu:0.7,seiryu:0.6,kyubi:0.85,kirin:0.9};
+const GUK={deer:0.85,spider:0.6,tanuki:1.15,phoenix:2.1,tiger:0.75,kasha:0.5,fox:0.6,genbu:0.7,seiryu:0.6,kyubi:0.85,kirin:0.9};
 function mkRig(def){const k=(1+rank*0.35)*(1+stage*0.08)*(HPK[Object.keys(RIGS).find(n=>RIGS[n]===def)]||1);const e={k:'rig',boss:1,def,pal:def.pal,x:def.x0??CX,y:def.y0??-90,rot:def.rot0??Math.PI/2,sc:0.45,t:0,inv:1,ph:1,flash:0,r:20,score:60000,
     P:{},list:[],busy:90,cd:{},introT:def.introT||170,partsGone:0,partsTot:0,hitTaken:0,startT:T,vx:0,vy:0,ghosts:[],st:{}};
   for(const p0 of def.parts){const p=Object.assign({},p0);p.sh=p0.sh;p.hp=(p0.hp||0)*k;p.mhp=p.hp;p.fl=0;p.gone=false;p.wx=e.x;p.wy=e.y;p.wa=0;p.ws=1;e.P[p.id]=p;e.list.push(p);if(p.hp>0&&!p.core)e.partsTot++}
