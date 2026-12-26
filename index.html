@@ -1642,7 +1642,8 @@ function rigBody(px,py){const e=boss;if(!e||e.inv||e.dying||e.sc<0.85||e.hideAll
 function rigBombHit(e){if(e.def.onBomb)e.def.onBomb(e);if(e.hideAll)return;for(const p of e.list)if(!p.gone&&p.hp>0&&!armored(e,p))rigDmg(e,p,p.core?p.mhp*0.004:p.mhp*0.008)}
 function rigUpd(e){const t=e.t,D=e.def;lvTick(e);
   for(const p of e.list)if(p.fl>0)p.fl--;
-  if(e.dying){const d=e.dying++;if(d%6===0){const c2=e.list.filter(p=>!p.gone&&!p.core);const p=c2[c2.length-1];if(p){p.gone=true;boomAt(p.cx,p.cy,2,true);partBoom();fragsAt(p.cx,p.cy,5);FX.push({k:'rdb',p,e,x:p.wx,y:p.wy,a:p.wa,s:p.ws,vx:rnd(-1.5,1.5),vy:rnd(-1,1.5),va:rnd(-0.2,0.2),t:0,l:50})}else if(!e.boomed){e.boomed=1;e.dieAt=d}}
+  if(e.dying){const d=e.dying++;if(d%6===0){const c2=e.list.filter(p=>!p.gone&&!p.core);if(!e.popN)e.popN=Math.ceil(c2.length/36);// 部品の多いボス（九尾）は一度に2つずつ壊し、倒れるまでの長さをほかとそろえる
+    if(c2.length)partBoom();for(const p of c2.slice(-e.popN)){p.gone=true;boomAt(p.cx,p.cy,2,true);fragsAt(p.cx,p.cy,5);FX.push({k:'rdb',p,e,x:p.wx,y:p.wy,a:p.wa,s:p.ws,vx:rnd(-1.5,1.5),vy:rnd(-1,1.5),va:rnd(-0.2,0.2),t:0,l:50})}if(!c2.length&&!e.boomed){e.boomed=1;e.dieAt=d}}
     if(e.boomed&&d===e.dieAt+20){boomAt(e.core.cx,e.core.cy,3,true);bossBoom();fragsAt(e.core.cx,e.core.cy,16,2);for(let k=0;k<16;k++)steam(e.core.cx,e.core.cy,rnd(0,TAU),2.2,1);flash=Math.max(flash,22);shakeIt(12);vib(200);score+=e.score;e.dead=1;
       stageClear({rate:Math.round(e.partsGone/Math.max(1,e.partsTot)*100),sec:Math.round((T-e.startT)/60),nd:e.hitTaken===0})}
     rigFK(e);return}
