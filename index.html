@@ -2217,7 +2217,7 @@ const PHSRC={"body":{"u":"05_houou_h#0","ax":72.44,"ay":83.26,"k":2.94},"heart":
 const PHI=n=>[{t:'i',n:'ph_'+n}];
 (()=>{const parts=[
   PT('body',null,0.00,0.00,PHI('body'),{a:0.000,z:6,block:10,body:8}),
-  PT('heart','body',0.20,0.00,PHI('heart'),{a:0.000,z:5,hp:240,r:5,core:1,armor:['chest']}),
+  PT('heart','body',0.20,0.00,PHI('heart'),{a:0.000,z:6.9,showIf:e=>!alive(e,'chest'),hp:240,r:5,core:1,armor:['chest']}),
   PT('chest','body',0.20,0.00,PHI('chest'),{a:0.000,z:7,hp:80,r:6}),
   PT('chestX','body',0.20,0.00,PHI('chestX'),{a:0.000,z:7,showIf:e=>!alive(e,'chest')}),
   PT('nk0','body',11.50,0.00,PHI('nk0'),{a:0.000,z:5.5}),
