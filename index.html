@@ -1210,6 +1210,10 @@ let AM2=null;{const ld=u=>new Promise(r=>{const im=sprImg();im.onload=()=>{const
 const OSHSRC={"g": [["opshot_h#0", "opshot_h#1", "opshot_h#2"], ["opshot_h#3", "opshot_h#4"], ["opshot_h#5", "opshot_h#6", "opshot_h#7"], 3.1], "r": [["opshot_h#8", "opshot_h#9", "opshot_h#10"], ["opshot_h#11", "opshot_h#12"], ["opshot_h#13", "opshot_h#14", "opshot_h#15"], 7.8], "b": [["opshot_h#16", "opshot_h#17", "opshot_h#18"], ["opshot_h#19", "opshot_h#20"], ["opshot_h#21", "opshot_h#22", "opshot_h#23"], 5.2]};
 let OSH=null;{const ld=u=>new Promise(r=>{const im=sprImg();im.onload=()=>{const c2=mkL(im);c2.getContext('2d').drawImage(im,0,0);r(c2)};im.src=u});Promise.all(['g','r','b'].map(k=>Promise.all(OSHSRC[k].slice(0,3).map(g=>Promise.all(g.map(ld)))))).then(a=>{OSH=a.map(([b,m,h],i)=>({b,m,h,o:OSHSRC['grb'[i]][3]}))})}
 const md=(a,n)=>((a%n)+n)%n;
+// 自機の弾・発射光・着弾光を、武器の色（翠嵐＝緑、紅蓮＝赤、蒼盾＝青）に塗り替える。元の絵は変えない
+const SHUE=[[0.30,1,0.62],[1,0.36,0.14],[0.30,0.66,1]],SHC=new Map();
+function shC(im,w){if(!im)return im;let m=SHC.get(im);if(!m)SHC.set(im,m=[]);if(m[w])return m[w];try{const o=mkL(im),x=o.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,o.width,o.height),p=d.data,h=SHUE[w];
+  for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;const a=Math.max(p[i],p[i+1],p[i+2]),b=Math.min(p[i],p[i+1],p[i+2]),t=a?Math.min(1,(a-b)/a*(w?1.8:1.2)):0;for(let k=0;k<3;k++)p[i+k]=a*(1-t+t*h[k])}x.putImageData(d,0,0);m[w]=o}catch(e){m[w]=im}return m[w]}
 function dG(img,x,y,sc=1,rot=0,a=1){c.save();c.globalCompositeOperation='lighter';dS(img,x,y,sc,rot,a);c.restore()}
 // アイテムと機匠玉の絵：どれも高さ13（機匠玉と同じ）。名前に2が付くものは細かい絵（1単位4ドット）で、計器と同じ画面に重ねて描く。付かないものはゲーム画面のドットの絵で、面の切り替えの間などに使う
 const ITSRC={"w2": ["item2#0", "item2#1", "item2#2", "item2#3", "item2#4", "item2#5"], "mg2": ["item2#6"], "sb2": ["item2#7", "item2#8", "item2#9"], "sc2": ["item2#10", "item2#11"], "op2": ["item2#12", "item2#13", "item2#14", "item2#15", "item2#16", "item2#17"], "rp2": ["item2#18"], "w": ["item2#19", "item2#20", "item2#21", "item2#22", "item2#23", "item2#24"], "mg": ["item2#25"], "sb": ["item2#26", "item2#27", "item2#28"], "sc": ["item2#29", "item2#30"], "op": ["item2#31", "item2#32", "item2#33", "item2#34", "item2#35", "item2#36"], "rp": ["item2#37"], "kb": ["item2#38", "item2#39", "item2#40", "item2#41"]};
@@ -1509,7 +1513,7 @@ let lossN=0,lossS=-1;function lossClr(){lossN=0;lossS=-1}
 function resetBuild(){lossClr();P.shield=0;WT=0;pow=1;mag=0;opts=0;P.maxhp=3;drones=[]}
 resetBuild();
 // 射撃
-function mkShot(o){if(PS.length>260)return;PS.push(Object.assign({life:80,dmg:1,pierce:0,kind:'fuda',t:0},o))}
+function mkShot(o){if(PS.length>260)return;PS.push(Object.assign({life:80,dmg:1,pierce:0,kind:'fuda',t:0,wc:WT},o))}
 // 蒼盾の盾：小さい弾を5発（大きい弾は3発）受けると割れる。受けた後 wait コマの間は回復せず、そこから約3秒で満ちる。受け続けて無敵にはならない
 const GD={r:12,rP:1.4,cost:22,big:40,wait:90,reg:0.35,regP:0.03},gdR=()=>GD.r+pow*GD.rP,gdLow=()=>(P.gd??100)<=20;// 残り20%以下で、盾と計器を赤くする
 function setWeapon(t){WT=t;P.cd=0;P.cdP=0;P.cdM=0;}
@@ -1536,7 +1540,7 @@ function hitEnemy(e,s){if(s.hits&&!e.api&&s.hits.has(e))return 0;
   if(e.api){const d=shotDmg(s);const r=e.api.hit(e,s,d);if(r===1)hitFx(s);return r}
   if(e.hitT){const h=e.hitT(s.x,s.y);if(h===2)return'abs';if(h===1){const d=shotDmg(s);hit(e,d);hitFx(s);if(s.hits)s.hits.add(e);return 1}return 0}
   const rr=e.r*e.sc+4;if((s.x-e.x)**2+(s.y-e.y)**2<rr*rr){const d=shotDmg(s);hit(e,d);hitFx(s);if(s.hits)s.hits.add(e);return 1}return 0}
-function hitFx(s){if(s.kind==='mini'&&OSH&&s.wt!=null){if(FX.length<500)FX.push({k:'osp',x:s.x,y:s.y-3,w:s.wt,t:0,l:9});return}spark(s.x,s.y);if(AM2&&(s.kind==='fuda'||s.kind==='gold')&&FX.length<500)FX.push({k:'bsp',x:s.x+rnd(-2,2),y:s.y-4,t:0,l:9});}
+function hitFx(s){if(s.kind==='mini'&&OSH&&s.wt!=null){if(FX.length<500)FX.push({k:'osp',x:s.x,y:s.y-3,w:s.wt,t:0,l:9});return}spark(s.x,s.y);if(AM2&&(s.kind==='fuda'||s.kind==='gold')&&FX.length<500)FX.push({k:'bsp',x:s.x+rnd(-2,2),y:s.y-4,t:0,l:9,w:s.wc});}
 function updShots(){
   for(const s of PS){s.t++;
     if(s.home&&s.t>8){const tg=nearestTarget(s.x,s.y);const ca=Math.atan2(s.vy,s.vx),sp=Math.min(s.kind==='missile'?5.5:6.5,Math.hypot(s.vx,s.vy)+0.3);let na=ca;
@@ -1548,8 +1552,8 @@ function updShots(){
       if(s.pierce>0)s.pierce--;else{s.d=1;break}}}
   PS=PS.filter(s=>!s.d)}
 function drawShots(){for(const s of PS){const k=s.kind,a=Math.atan2(s.vy,s.vx)+Math.PI/2,fr=((T>>1)+(s.x|0))%3;
-  if(AM2){if(k==='fuda'||k==='gold')dG((k==='gold'?AM2.beamS:AM2.beam)[fr],s.x,s.y,1,0,0.95);
-    else if(k==='wide'||k==='wide3')dG(AM2.dia[k==='wide3'?2:fr&1],s.x,s.y,1,a,0.95);
+  if(AM2){if(k==='fuda'||k==='gold')dG(shC((k==='gold'?AM2.beamS:AM2.beam)[fr],s.wc),s.x,s.y,1,0,0.95);
+    else if(k==='wide'||k==='wide3')dG(shC(AM2.dia[k==='wide3'?2:fr&1],s.wc),s.x,s.y,1,a,0.95);
     else if(k==='bolt')dS(AM2.can,s.x,s.y+4,1,0,1);
     else if(k==='missile')dS(AM2.mis[(T>>2)&1],s.x,s.y,1,a,1);
     else if(k==='mini'&&OSH&&s.wt!=null){const g=OSH[s.wt].b[md((T>>1)+(s.x|0),3)];const o=OSH[s.wt].o;if(s.wt===2)dG(g,s.x-Math.sin(a)*o,s.y+Math.cos(a)*o,1,a,1);else dG(g,s.x,s.y+o,1,0,1)}
@@ -3640,7 +3644,7 @@ function drawPlayer(){if(P.dead>0||P.gone)return;if(rollDraw())return;
     let img=AM.ship[fi];if(AM2&&fi===2&&(P.spd||0)>2.3)img=AM2.wing[0];
     if(AM2&&hurtFl>8&&P.ent<=0)img=AM2.red;
     dS(img,P.x,P.y,P.sc);if(glowT>0)dS(AM.shipW[fi],P.x,P.y,P.sc,0,glowT/40);
-    if(AM2&&P.muz>0&&P.ent<=0)dG(AM2.muz[P.muz>2?1:0],P.x,P.y-12*P.sc,P.sc,0,0.9)}
+    if(AM2&&P.muz>0&&P.ent<=0)dG(shC(AM2.muz[P.muz>2?1:0],WT),P.x,P.y-12*P.sc,P.sc,0,0.9)}
   else{dS(SP.pl.s,P.x+o,P.y+o+4,Math.max(0.8,P.sc*0.8));dS(SP.pl.n,P.x,P.y,P.sc);if(glowT>0)dS(SP.pl.w,P.x,P.y,P.sc,0,glowT/40)}
   if(P.shHit>0)P.shHit--;
   if(P.shield>0&&P.ent<=0&&AM){const last=P.shield===1,pul=0.5+0.5*Math.sin(T*(last?0.3:0.12));c.save();c.globalCompositeOperation='lighter';dS(last?AM.barR:AM.bar,P.x,P.y,0.82+(P.shHit||0)*0.016+pul*0.025,0,(last?0.5:0.38)+pul*0.15+(P.shHit>0?0.3:0));c.restore()}
@@ -3689,7 +3693,7 @@ function drawGame(){
     else if(f.k==='wsn'){const g=THG['sn'+Math.min(2,(f.t/10)|0)];if(g){const a=Math.atan2(f.y2-f.y1,f.x2-f.x1),L=Math.hypot(f.x2-f.x1,f.y2-f.y1)*R;c.save();c.translate(f.x1,f.y1);c.rotate(a);c.scale(1/R,1/R);thTile(g,L,f.t<20?1:1-(f.t-20)/10);c.restore()}}
     else if(f.k==='osp'){if(OSH)dG(OSH[f.w].h[Math.min(2,(f.t/3)|0)],f.x,f.y,1,0,1-f.t/f.l*0.3)}
     else if(f.k==='omz'){if(OSH)dG(OSH[f.w].m[f.t>>1&1],f.dr.x,f.dr.y-9,1,0,1)}
-    else if(f.k==='bsp'){dG(AM2.spk[Math.min(2,(f.t/3)|0)],f.x,f.y,1,0,1-f.t/f.l*0.4)}
+    else if(f.k==='bsp'){dG(f.w==null?AM2.spk[Math.min(2,(f.t/3)|0)]:shC(AM2.spk[Math.min(2,(f.t/3)|0)],f.w),f.x,f.y,1,0,1-f.t/f.l*0.4)}
     else if(f.k==='deb'){const k=f.t/f.l;dS(f.img,f.x,f.y,1,f.rot,k>0.75?(1-k)*4:1)}
     else if(f.k==='swd'){const t=f.t;if(t<40){const k=ease(t/12),y=f.y-150*(1-k)-40,al=t<30?1:(40-t)/10;dG(AM2.sword,f.x,y,1,0,al*0.55);dS(AM2.sword,f.x,y,1,0,al)}
       if(t>=8&&t<26){const i=Math.min(2,((t-8)/6)|0);dG(AM2.arc[i],f.x+10,f.y-30,1,0,1-(t-8)/22)}
