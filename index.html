@@ -3641,7 +3641,7 @@ function drawPlayer(){if(P.dead>0||P.gone)return;if(rollDraw())return;
   if(AM){dS(AM.shipS[fi],P.x+o,P.y+o+4,Math.max(0.8,P.sc*0.8));
     if(AM2){const boost=(P.vyS||0)<-1.1,tf=boost?AM2.thr[4+((T>>2)&1)]:AM2.thr[[0,1,2,3,2,1][(T>>1)%6]];dG(tf,P.x+bk*0.6,P.y+(6.2+7.75)*P.sc,P.sc,0,0.95)}
     else{c.fillStyle=T%4<2?'#fff6d0':'#f0a040';const fl=(3+Math.random()*4)*P.sc;for(const s2 of[-1,1])c.fillRect(Math.round(P.x+s2*3*P.sc-P.sc*0.7+bk*1.2),Math.round(P.y+8*P.sc),Math.max(1.5,Math.round(1.5*P.sc)),Math.round(fl))}
-    let img=AM.ship[fi];if(AM2&&fi===2&&(P.spd||0)>2.3)img=AM2.wing[0];
+    let img=AM.ship[fi];
     if(AM2&&hurtFl>8&&P.ent<=0)img=AM2.red;
     dS(img,P.x,P.y,P.sc);if(glowT>0)dS(AM.shipW[fi],P.x,P.y,P.sc,0,glowT/40);
     if(AM2&&P.muz>0&&P.ent<=0)dG(shC(AM2.muz[P.muz>2?1:0],WT),P.x,P.y-12*P.sc,P.sc,0,0.9)}
