@@ -1123,9 +1123,11 @@ const GK=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'];
 addEventListener('keydown',e=>{au();if(GK.includes(e.code))e.preventDefault();if(!e.repeat)KD.add(e.code);K[e.code]=1});
 addEventListener('keyup',e=>{K[e.code]=0});
 addEventListener('blur',()=>{for(const k in K)K[k]=0;if(st==='play')setPause(true)});
-let gpPrev={},gpS=true;
+let gpPrev={},gpS=true,gpOn=false,gpW=0;
 // ゲームパッドのスタートボタン：遊んでいる間は一時停止と再開、オープニング中は飛ばす、題名や結果の画面では決定。どの場面でも毎回調べる
-function padStart(){let on=false;try{for(const p of navigator.getGamepads?navigator.getGamepads():[]){if(!p)continue;on=!!(p.buttons[9]&&p.buttons[9].pressed);break}}catch(e){}
+function padStart(){let on=false,any=false;gpOn=false;try{for(const p of navigator.getGamepads?navigator.getGamepads():[]){if(!p)continue;gpOn=true;on=!!(p.buttons[9]&&p.buttons[9].pressed);any=p.buttons.some(b=>b.pressed);break}}catch(e){}
+  // ボタンを押している間は、音が鳴り出すまで起こし続ける。画面やキーボードに触れなくても音が出るように
+  if(gpW>0)gpW--;if(any&&!gpW&&(!AC||AC.state!=='running'||BGM.on&&BGM.el&&BGM.el.paused&&!paused)){gpW=8;au();bgmWake()}
   if(on&&!gpS){au();KD.add(st==='story'?'KeySkip':st==='play'?'KeyP':'Enter')}gpS=on}
 function inp(){let l=K.ArrowLeft||K.KeyA,r=K.ArrowRight||K.KeyD,u=K.ArrowUp||K.KeyW,d=K.ArrowDown||K.KeyS,f=K.KeyZ||K.KeyJ||K.Space,b=K.KeyX||K.KeyK;
   let ax=0,ay=0;try{for(const p of navigator.getGamepads?navigator.getGamepads():[]){if(!p)continue;const B=i=>p.buttons[i]&&p.buttons[i].pressed;
@@ -3965,7 +3967,7 @@ function drawTitleArt(){const t=tT,fade=cutT>=0||t>60?1:clamp(t/50,0,1),z=1.12-0
   if(t>120&&sprReady()){c.fillStyle='rgba(4,4,12,0.45)';c.fillRect(0,H-68,W,68);if(t%60<40)dS(TXT('ボタンを押してスタート',16),CX,H-48);dS(TXT('最高得点　'+String(hi).padStart(8,'0'),16,'#ffffff','#e0c8a0'),CX,H-24)}}
 function drawLoad(){// 絵がすべて届くまで、題の画面の下に進み具合を出す
   if(sprReady())return;const k=SHLD.n/Math.max(1,SHLD.tot),w=150,x=CX-w/2,y=H-44;c.globalAlpha=1;c.fillStyle='rgba(8,6,18,0.82)';c.fillRect(x-14,y-20,w+28,38);dS(TXT(SHLD.err?'開き直してください':'絵を読み込んでいます',16),CX,y-8);c.fillStyle='#2a2030';c.fillRect(x,y+5,w,5);c.fillStyle=SHLD.err?'#d83a28':'#d8a850';c.fillRect(x,y+5,w*k,5)}
-function drawTitle(){if(st==='story'){drawStory();return}if(TI&&st!=='boot')drawTitleArt();else{c.fillStyle='#05040c';c.fillRect(0,0,W,H)}if(st==='boot'&&opReady()&&tT%70<50)dS(TXT('画面に触れて開始',16),CX,H*0.5);if(st==='boot'&&opReady())dS(TXT('音が流れます',12,'#d8c8a8','#a08a60'),CX,H*0.5+26);if(st==='title'&&cutT>=0)drawCut()}// 題の絵が届くまでは黒い画面（読み込みの表示だけ）。題の演出は絵がそろってから始める
+function drawTitle(){if(st==='story'){drawStory();return}if(TI&&st!=='boot')drawTitleArt();else{c.fillStyle='#05040c';c.fillRect(0,0,W,H)}if(st==='boot'&&opReady()&&tT%70<50)dS(TXT(gpOn?'スタートボタンで開始':coarse.matches?'画面に触れて開始':'クリックかキーで開始',16),CX,H*0.5);if(st==='boot'&&opReady())dS(TXT('音が流れます',12,'#d8c8a8','#a08a60'),CX,H*0.5+26);if(st==='title'&&cutT>=0)drawCut()}// 題の絵が届くまでは黒い画面（読み込みの表示だけ）。題の演出は絵がそろってから始める
 
 /* ---------- 計器（圧力計・弁・ボイラー管） ---------- */
 let gN=1,gJolt=0,gHp=3,bossF=1,gPuff=[];
